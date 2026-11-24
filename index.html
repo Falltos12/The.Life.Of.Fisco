@@ -2225,13 +2225,13 @@ const AFFAIRES = [
         ],
         gagne: "Elle est partie, et quatre autres avec elle.\n\nTu as payé pour défaire ce que tu avais payé pour faire. Il reste sept personnes dans un système dont tu es le propriétaire, et tu ne sais pas encore comment on sort de ça.",
         perd: "Elle est restée. Tu as dit oui sans rien faire, et maintenant les onze savent exactement ce que vaut ta parole." },
-    { id: "af_res_4", e: "🚔", t: "Quand quelqu'un parle", fil: "reseau", req: { addiction: "ad_women", apres: "af_res_3" }, mise: 0, gain: { rep: -10 }, proces: true,
-        brief: "Une plainte a été déposée aux Bahamas. Pas par une des onze : par la sœur de l'une d'elles, restée au pays, qui a économisé pendant huit mois pour payer un avocat.\n\nTon avocat t'explique la situation en termes très simples. Le mot qui s'applique à ce que tu as fait n'est pas celui que tu utilisais. Les loyers que tu payais sont des preuves. Les billets d'avion sont des preuves. Le contrat de prestation que tu trouvais malin est la pièce la plus accablante du dossier.\n\nIl ajoute une chose que tu n'oublieras pas : « Vous n'avez pas eu de chance qu'elle parle. Vous avez eu de la chance que ça ait pris quatorze mois. »",
+    { id: "af_res_4", e: "🚔", t: "Ce qui revient te chercher", fil: "reseau", req: { apres: "af_res_3", age: 45 }, mise: 0, gain: { rep: -10 }, proces: true, malgreDisciple: true,
+        brief: "Une plainte a été déposée aux Bahamas. Pas par une des onze : par la sœur de l'une d'elles, restée au pays, qui a économisé pendant des années pour payer un avocat.\n\nTu as quarante-cinq ans passés. Ce dossier parle d'un homme que tu étais, et la seule question qui vaille maintenant est de savoir si tu l'es encore.\n\nTon avocat t'explique la situation en termes très simples. Le mot qui s'applique n'est pas celui que tu utilisais. Les loyers que tu payais sont des preuves. Les billets d'avion sont des preuves. Le contrat de prestation que tu trouvais malin est la pièce la plus accablante du dossier.\n\nIl ajoute une chose que tu n'oublieras pas : « Vous n'avez pas eu de chance qu'elle parle. Vous avez eu de la chance que ça ait pris tout ce temps. »",
         etapes: [
-            { l: "Tenir l'enquête sans mentir aux enquêteurs", ou: null, r: 0.25, ok: "Tu réponds à tout, tu fournis les comptes, tu ne nies rien de ce qui est écrit. Ton avocat trouve ça suicidaire et c'est la seule chose qui te sauve.\n\nL'enquête durera deux ans. Tu n'iras pas en prison. Tu ne pourras plus jamais dire que tu ne savais pas.", ko: "Tu nies, tu fais disparaître deux contrats, et l'avocat de la plaignante les retrouve dans les comptes de ta société.", kof: { money: -4000000, rep: -24, stress: 54, sante: -16 } },
+            { l: "Tenir l'enquête sans mentir aux enquêteurs", ou: null, r: 0.25, ok: "Tu réponds à tout, tu fournis les comptes, tu ne nies rien de ce qui est écrit. Ton avocat trouve ça suicidaire et c'est la seule chose qui plaide pour toi.", ko: "Tu nies, tu fais disparaître deux contrats, et l'avocat de la plaignante les retrouve dans les comptes de ta société.", kof: { money: -4000000, rep: -24, stress: 54, sante: -16 } },
             { l: "Payer ce qu'il faut à celles qui portent plainte", ou: null, r: 0.20, ok: "Pas un achat de silence : des indemnités par avocat interposé, publiques, sans clause de confidentialité. Ton conseil te dit que c'est le plus cher des deux choix. Tu le prends quand même.", ko: "Tu proposes de l'argent contre un retrait de plainte. La proposition est versée au dossier et elle y reste.", kof: { money: -6000000, rep: -28, stress: 56, sante: -18 } },
         ],
-        gagne: "Deux ans d'enquête, huit millions de frais et d'indemnités, et pas un jour de détention.\n\nTa fortune a encaissé. Ton nom, non : il y a maintenant une phrase dans ton Wikipédia que personne ne retirera jamais, et elle est exacte.",
+        gagne: "Des années d'enquête, des millions de frais et d'indemnités.\n\nTa fortune a encaissé. Ton nom, non : il y a maintenant une phrase dans ton Wikipédia que personne ne retirera jamais, et elle est exacte.",
         perd: "Le dossier s'est aggravé parce que tu as essayé de le faire disparaître. Ton nom est associé à un mot que tu ne te relis pas sans fermer les yeux." },
     { id: "af_res_5", e: "🔨", t: "Démonter ce que tu as construit", fil: "reseau", req: { addiction: "ad_women", apres: "af_res_4" }, mise: 4000000, gain: { rep: 8 },
         brief: "Il reste sept personnes, un appartement, une voiture, une société de prestation et un système qui fonctionne tout seul parce que tu l'as bien conçu.\n\nLe démonter coûte tout ce que tu as gagné avec, et plus. Chaque dette annulée, chaque papier refait, chaque logement payé six mois, chaque avocat, chaque billet de retour pour celles qui veulent rentrer — et pour deux d'entre elles, un procès contre toi que tu vas financer, parce qu'elles ont le droit de te poursuivre et que tu as décidé de ne pas leur mettre un cabinet en face.\n\nTu ne récupéreras rien. C'est le but.",
@@ -2259,28 +2259,741 @@ const AFFAIRES = [
         gagne: "Le morceau est sorti, sans radio et sans toi en héros.\n\nUne association t'écrit des mois après : des filles ont reconnu le mécanisme dedans — le billet payé, le loyer, la dette qui n'a jamais été un prêt — et ont refusé ce qu'on leur proposait.\n\nTu ne sauras jamais combien. Ça ne te rachète pas et tu n'en parles jamais en interview. C'est la seule chose utile qui soit sortie de toute cette histoire, et elle n'apparaît sur aucun classement.",
         perd: "Tu ne l'as pas sorti. C'était la dernière chose que tu pouvais faire de ça, et tu ne l'as pas faite." },
 ];
+// ─── LES PRÉPARATIFS ────────────────────────────────────────────────────────
+// Avant de partir, on dépense dans un nombre de places limité. Chaque
+// préparatif dit ce qu'il fait, et les chances bougent à l'écran.
+// r = risque retiré à chaque temps · cal = part des conséquences amortie
+// si on se fait prendre · tag = ce que les imprévus savent reconnaître
+const PREPARATIFS = [
+    { k: "chauffeur", e: "🚗", nom: "Un chauffeur qui ne parle pas", dit: "Il attend moteur allumé, il ne demande rien, et il a déjà fait ça pour d'autres.", cout: 180000, jours: 2, r: 0.07, cal: 0.05, tags: ["sortie", "vitesse"] },
+    { k: "repere", e: "👁️", nom: "Repérer les lieux une semaine avant", dit: "Tu y vas en civil, tu comptes les caméras, tu notes les horaires. Ça prend du temps et ça change tout.", cout: 90000, jours: 7, r: 0.13, cal: 0.00, tags: ["plan", "calme"] },
+    { k: "jetable", e: "📵", nom: "Des téléphones jetables", dit: "Un par personne, achetés en liquide, détruits après. Sans ça, il reste toujours une trace quelque part.", cout: 25000, jours: 1, r: 0.04, cal: 0.22, tags: ["propre", "trace"] },
+    { k: "avocat", e: "💼", nom: "Un avocat qui attend ton appel", dit: "Il ne réduit pas le risque d'une seule décimale. Il divise ce que ça coûte si ça tourne mal.", cout: 600000, jours: 3, r: 0.00, cal: 0.45, tags: ["filet"] },
+    { k: "graisse", e: "💰", nom: "Graisser quelqu'un sur place", dit: "Un douanier, un vigile, un fonctionnaire. C'est ce qui marche le mieux et c'est ce qui coûte le plus cher.", cout: 1400000, jours: 5, r: 0.17, cal: 0.12, tags: ["interieur", "calme"] },
+    { k: "nuit", e: "🌑", nom: "Y aller de nuit", dit: "Moins de monde, moins de témoins, et plus de mal à expliquer ce que tu fais là si on te trouve.", cout: 0, jours: 0, r: 0.08, cal: -0.10, tags: ["nuit", "discret"] },
+    { k: "foule", e: "🎪", nom: "Profiter d'un événement en ville", dit: "Tout le monde regarde ailleurs. Personne ne s'étonne d'un va-et-vient, mais il y a du monde partout.", cout: 40000, jours: 4, r: 0.06, cal: 0.08, tags: ["foule", "couverture"] },
+    { k: "double", e: "🎭", nom: "Te faire voir ailleurs au même moment", dit: "Une apparition publique, des photos horodatées, une story. Tu ne peux pas y être et pas y être.", cout: 120000, jours: 3, r: 0.00, cal: 0.38, tags: ["alibi", "filet"] },
+    { k: "muscle", e: "🧱", nom: "Emmener deux types qui en imposent", dit: "Personne ne discute. En revanche, deux types qui en imposent, ça se remarque.", cout: 300000, jours: 1, r: 0.10, cal: -0.08, tags: ["force", "visible"] },
+    { k: "pro", e: "🔧", nom: "Payer quelqu'un qui fait ça pour de vrai", dit: "Tu ne touches à rien, tu paies un professionnel. Le plus efficace, et il saura toujours ce que tu as fait.", cout: 2200000, jours: 4, r: 0.20, cal: 0.10, tags: ["pro", "temoin"] },
+    { k: "seul", e: "🚶", nom: "Y aller seul, sans prévenir personne", dit: "Aucune fuite possible, aucune aide possible. Le plus propre et le plus bête à la fois.", cout: 0, jours: 0, r: -0.06, cal: 0.30, tags: ["seul", "discret"] },
+    { k: "liquide", e: "💵", nom: "Partir avec du liquide sur toi", dit: "De quoi régler un problème qui se règle avec de l'argent. Et de quoi aggraver celui qui ne se règle pas comme ça.", cout: 400000, jours: 1, r: 0.05, cal: -0.05, tags: ["liquide"] },
+    { k: "comptable", e: "🧮", nom: "Faire passer ça dans les comptes à l'avance", dit: "Une facture plausible datée d'avant. Si on regarde tes comptes, il y a quelque chose à voir qui tient debout.", cout: 260000, jours: 6, r: 0.03, cal: 0.28, tags: ["comptes", "filet"], fils: ["paris", "seul", "poudre", "reseau"] },
+    { k: "presse", e: "📰", nom: "Prévenir un journaliste que tu connais", dit: "Si ça sort, c'est lui qui l'écrit, et il l'écrit comme tu le lui as raconté.", cout: 220000, jours: 2, r: 0.00, cal: 0.24, tags: ["presse", "filet"], fils: ["paris", "facade", "reseau", "seul"] },
+    { k: "sur_place", e: "🛫", nom: "Y être en personne, sur place", dit: "Tu annules la distance. Rien ne remplace le fait d'être dans la pièce.", cout: 150000, jours: 3, r: 0.22, cal: -0.05, tags: ["present"] },
+];
+// ─── LES IMPRÉVUS ───────────────────────────────────────────────────────────
+// Trois temps par mission, un imprévu à chaque temps, trois façons d'y
+// répondre. Une réaction qui s'appuie sur un préparatif que tu as pris
+// marche beaucoup mieux — c'est là que la préparation se paie.
+const IMPREVUS = [
+    { fil: "tous", txt: "Un type te reconnaît dans la rue et sort son téléphone.", reacs: [
+            { l: "Signer, sourire, et partir vite", aide: "sortie", p: [55, 35, 10], ok: "Tu signes, tu plaisantes dix secondes, tu es dans la voiture avant qu'il ait pensé à filmer.", bruit: "Il te filme de dos en train de partir. Ce n'est rien, mais ça existe.", grille: "Trois autres arrivent. La vidéo fait le tour le soir même, avec l'heure et le lieu." },
+            { l: "Nier être qui tu es", aide: "discret", p: [40, 45, 15], ok: "« On me le dit souvent. » Il n'insiste pas, il doute, il s'en va.", bruit: "Il n'y croit pas une seconde et le raconte à qui veut l'entendre.", grille: "Il te filme en train de nier. C'est la vidéo la plus partagée de ta semaine." },
+            { l: "Lui donner de quoi oublier", aide: "liquide", p: [65, 25, 10], ok: "Il range son téléphone sans qu'un mot soit prononcé.", bruit: "Il prend l'argent et parle quand même, mais plus tard.", grille: "Il refuse, s'indigne à voix haute, et quinze personnes se retournent.", prix: 30000 },
+        ] },
+    { fil: "tous", txt: "Rien ne se passe comme prévu : la personne que tu devais voir n'est pas venue.", reacs: [
+            { l: "Attendre, quoi qu'il arrive", aide: "calme", p: [60, 30, 10], ok: "Deux heures. Il arrive, il s'excuse, et l'affaire se fait.", bruit: "Il arrive quand il n'y a plus personne pour couvrir ton départ.", grille: "Ce n'est pas lui qui arrive." },
+            { l: "Repartir et reprendre contact", aide: "plan", p: [50, 45, 5], ok: "Tu repars propre, tu reviens la semaine suivante, et ça se passe mieux.", bruit: "Le report coûte de l'argent et quelqu'un remarque ton deuxième passage.", grille: "Ton départ est pris pour une trahison. On te cherche maintenant." },
+            { l: "Traiter avec celui qui est là à sa place", aide: "interieur", p: [45, 40, 15], ok: "L'intermédiaire de l'intermédiaire fait l'affaire, et il est même plus simple.", bruit: "Il fait l'affaire et il raconte à trois personnes qu'il a traité avec toi.", grille: "Tu viens de parler à quelqu'un qui n'avait rien à voir avec ça.", coute: "parole" },
+        ] },
+    { fil: "tous", txt: "Une voiture est garée en face depuis trop longtemps, et il y a quelqu'un dedans.", reacs: [
+            { l: "Faire un tour et revenir plus tard", aide: "plan", p: [58, 32, 10], ok: "Tu tournes une heure. Quand tu reviens, la voiture est partie.", bruit: "La voiture est toujours là quand tu reviens, et le temps presse.", grille: "Elle t'a suivi." },
+            { l: "Envoyer quelqu'un vérifier", aide: "force", p: [62, 28, 10], ok: "Un couple en train de s'engueuler. Rien à voir.", bruit: "Ton gars se fait repérer en train de regarder par la vitre.", grille: "C'était bien ce que tu craignais, et maintenant ils savent qu'on les a vus.", coute: "proche" },
+            { l: "Continuer comme si de rien n'était", aide: null, p: [42, 38, 20], ok: "Rien ne se passe. La voiture n'était rien.", bruit: "On te photographie en train d'entrer.", grille: "Ils attendaient exactement ça.", coute: "innocent" },
+        ] },
+    { fil: "ravito", txt: "Un contrôle douanier est en place sur la route, et ce n'était pas là hier.", reacs: [
+            { l: "Prendre un autre itinéraire", aide: "plan", p: [60, 30, 10], ok: "Quarante minutes de plus, zéro contrôle.", bruit: "Le détour passe par une zone où tu n'as rien à faire, et une patrouille le remarque.", grille: "La route de contournement est précisément celle qu'ils surveillent." },
+            { l: "Passer normalement, papiers en main", aide: "propre", p: [52, 33, 15], ok: "Contrôle de routine, trente secondes, bonne journée.", bruit: "On fouille, on ne trouve rien, mais ton nom part sur un registre.", grille: "Ils ouvrent la bonne caisse." },
+            { l: "Appeler quelqu'un qui connaît quelqu'un", aide: "interieur", p: [68, 24, 8], ok: "Un appel, deux minutes d'attente, et on vous fait signe de passer.", bruit: "Ça marche, et tu dois maintenant quelque chose à quelqu'un que tu ne choisis pas.", grille: "La personne que tu appelles n'est plus en poste depuis six mois.", prix: 80000 },
+        ] },
+    { fil: "ravito", txt: "Un de tes gars arrive défoncé au chargement.", reacs: [
+            { l: "Le renvoyer et faire sans lui", aide: "force", p: [58, 32, 10], ok: "Tu le mets dans un taxi. Vous êtes un de moins, ça prend deux heures de plus.", bruit: "Il part en gueulant dans la rue devant tout le monde.", grille: "Il part, et il appelle quelqu'un pour se plaindre de toi.", coute: "proche" },
+            { l: "Le garder à l'œil et avancer", aide: null, p: [40, 42, 18], ok: "Il tient debout jusqu'à la fin. De justesse.", bruit: "Il casse une caisse. Il faut tout recompter.", grille: "Il parle fort au mauvais moment, au mauvais endroit." },
+            { l: "Tout annuler pour aujourd'hui", aide: "calme", p: [62, 30, 8], ok: "Rien ne se passe aujourd'hui. Vous reprenez demain, propres.", bruit: "Le report coûte une journée de location et une nuit de gardiennage.", grille: "La marchandise ne pouvait pas attendre une journée. Elle n'est plus là demain." },
+        ] },
+    { fil: "poudre", txt: "Celui qui livre veut être payé en liquide, maintenant, et tu n'avais pas prévu ça.", reacs: [
+            { l: "Sortir le liquide", aide: "liquide", p: [66, 26, 8], ok: "Tu paies, il repart, personne n'a eu le temps de s'énerver.", bruit: "Tu paies trop, et il le sait, et il reviendra avec la même méthode.", grille: "Le liquide attire l'attention de quelqu'un qui passait là.", prix: 150000 },
+            { l: "Lui dire que ce n'est pas comme ça qu'on fait", aide: "force", p: [48, 34, 18], ok: "Il recule. Le virement part le lendemain comme prévu.", bruit: "Il recule et il raconte que tu l'as pris de haut.", grille: "Il ne recule pas du tout." },
+            { l: "Appeler quelqu'un pour trancher", aide: "interieur", p: [60, 30, 10], ok: "Un appel au-dessus de lui, et il accepte les conditions d'origine.", bruit: "On tranche en ta faveur et on te le fera payer autrement.", grille: "Personne ne décroche." },
+        ] },
+    { fil: "poudre", txt: "Tu réalises en arrivant que l'endroit est plein de monde que tu ne connais pas.", reacs: [
+            { l: "Repartir immédiatement", aide: "discret", p: [64, 28, 8], ok: "Tu n'es resté que le temps de voir. Personne ne t'a vu rester.", bruit: "On t'a vu arriver et repartir, et ça se commente.", grille: "Deux d'entre eux te suivent dehors." },
+            { l: "Rester et te fondre dedans", aide: "foule", p: [52, 34, 14], ok: "Tu passes pour un invité comme les autres. L'affaire se fait dans une pièce du fond.", bruit: "Quelqu'un te photographie au milieu de gens que tu ne voudrais pas connaître.", grille: "L'un d'eux est exactement celui qu'il ne fallait pas croiser." },
+            { l: "Faire vider la pièce", aide: "force", p: [46, 36, 18], ok: "La pièce se vide sans un mot. C'est ce que ça fait, d'être toi.", bruit: "La pièce se vide en commentant, et ça se raconte toute la nuit.", grille: "Quelqu'un refuse de sortir, et il a raison de ne pas avoir peur de toi.", prix: 60000 },
+        ] },
+    { fil: "paris", txt: "Son avocat demande à ce que la réunion soit enregistrée.", reacs: [
+            { l: "Refuser net", aide: "filet", p: [58, 32, 10], ok: "Pas d'enregistrement. La réunion se tient, et rien n'en sortira.", bruit: "Ton refus est noté au procès-verbal et il servira d'argument.", grille: "Le refus fait tomber la réunion, et avec elle ta seule fenêtre.", coute: "parole" },
+            { l: "Accepter, et parler en conséquence", aide: "comptes", p: [55, 35, 10], ok: "Tu acceptes et tu ne dis pas un mot qui puisse être retourné.", bruit: "Une phrase de toi, hors contexte, ressortira dans trois mois.", grille: "Tu te fais piéger sur une phrase, et elle est maintenant au dossier.", coute: "parole" },
+            { l: "Enregistrer de ton côté aussi", aide: "propre", p: [62, 30, 8], ok: "Deux enregistrements, personne ne triche. Tu obtiens plus que prévu.", bruit: "Ton enregistrement est de mauvaise qualité et inutilisable.", grille: "Enregistrer à son insu est illégal là où tu te trouves." },
+        ] },
+    { fil: "paris", txt: "Le juge a une heure de retard et son avocat demande le renvoi.", reacs: [
+            { l: "Faire valoir l'urgence", aide: "plan", p: [56, 34, 10], ok: "Le juge refuse le renvoi. L'audience se tient, et c'est tout ce qu'il fallait.", bruit: "Le renvoi est accordé de deux semaines. Il a le temps de bouger des choses.", grille: "Le renvoi est accordé de trois mois. Tout ce que tu as monté s'effondre." },
+            { l: "Attendre sans rien demander", aide: "calme", p: [50, 38, 12], ok: "Le juge arrive, agacé, et expédie l'audience dans ton sens.", bruit: "L'audience est bâclée et la moitié de ton dossier n'est pas examinée.", grille: "Le juge renvoie tout le monde et repart." },
+            { l: "Faire intervenir quelqu'un", aide: "interieur", p: [64, 26, 10], ok: "Un coup de fil quelque part, et l'audience est maintenue.", bruit: "L'audience est maintenue, et quelqu'un te le rappellera.", grille: "Ton coup de fil arrive chez quelqu'un qui le répète au greffe.", prix: 120000 },
+        ] },
+    { fil: "facade", txt: "Deux d'entre elles ont peur de parler devant toi.", reacs: [
+            { l: "Sortir de la pièce et les laisser parler à l'avocate", aide: "filet", p: [66, 26, 8], ok: "Elles parlent une heure sans toi. L'avocate ressort avec de quoi travailler.", bruit: "Elles parlent, mais l'une se rétracte dès que tu reviens.", grille: "Elles ne parlent pas du tout, et elles ont compris que tu voulais qu'elles parlent." },
+            { l: "Leur expliquer toi-même ce qu'elles risquent", aide: null, p: [42, 38, 20], ok: "Tu trouves les mots. Elles acceptent l'aide proposée.", bruit: "Tes mots sonnent comme une pression, et c'est ce que ça devient.", grille: "L'une d'elles comprend que tu cherches à te couvrir, et elle a raison.", coute: "innocent" },
+            { l: "Leur laisser le temps et un numéro", aide: "calme", p: [58, 34, 8], ok: "Trois semaines plus tard, les deux rappellent d'elles-mêmes.", bruit: "Une seule rappelle. L'autre a été déplacée entre-temps.", grille: "Aucune ne rappelle, et tu ne sais pas où elles sont." },
+        ] },
+    { fil: "reseau", txt: "Ton directeur financier te dit qu'il ne signera plus rien.", reacs: [
+            { l: "Lui dire la vérité en entier", aide: "filet", p: [60, 30, 10], ok: "Il t'écoute jusqu'au bout, et il reste jusqu'à ce que tout soit démonté.", bruit: "Il reste, mais il envoie une lettre à son ordre professionnel pour se couvrir.", grille: "Il part le jour même, et il emmène une copie de tout." },
+            { l: "Le remplacer", aide: "comptes", p: [40, 36, 24], ok: "Un nouveau arrive, qui ne sait rien et ne demande rien.", bruit: "Le nouveau comprend en trois semaines et pose les mêmes questions.", grille: "L'ancien comprend qu'on l'écarte pour ça, et il va voir un avocat.", coute: "proche" },
+            { l: "Accepter qu'il ne signe plus, et signer toi-même", aide: null, p: [46, 34, 20], ok: "Tu signes tout toi-même. C'est plus propre pour lui et plus lourd pour toi.", bruit: "Chaque signature est désormais la tienne, et elles s'empilent.", grille: "Ta signature sur ces documents est précisément ce que le parquet cherchait." },
+        ] },
+    { fil: "seul", txt: "L'homme en face a amené trois personnes de plus que prévu.", reacs: [
+            { l: "Demander à ce qu'ils sortent", aide: "force", p: [56, 32, 12], ok: "Ils sortent. La conversation se tient à deux, comme convenu.", bruit: "Ils sortent en traînant, et l'ambiance ne s'en remet pas.", grille: "Ils ne sortent pas, et tu réalises qui décide dans la pièce." },
+            { l: "Faire comme si c'était normal", aide: "calme", p: [52, 36, 12], ok: "Tu ne relèves pas. L'affaire se fait devant témoins, ce qui n'est pas plus mal.", bruit: "Trois témoins de plus à ce que tu as dit, et tu as dit une chose de trop.", grille: "L'un des trois enregistre tout depuis sa poche.", coute: "innocent" },
+            { l: "Reporter la rencontre", aide: "plan", p: [58, 34, 8], ok: "Vous reprenez à deux la semaine suivante, et tu obtiens mieux.", bruit: "Le report lui donne le temps de se préparer, et il arrive mieux armé.", grille: "Il prend le report pour un refus et met fin aux discussions." },
+        ] },
+    { fil: "nassau", txt: "Les garde-côtes font un passage sur la zone.", reacs: [
+            { l: "Rester au mouillage, tout éteint", aide: "nuit", p: [62, 28, 10], ok: "Ils passent à deux cents mètres et continuent.", bruit: "Ils notent un bateau sans feux, ce qui est exactement ce qu'on remarque.", grille: "Un bateau sans feux la nuit, c'est la seule chose qui les intéresse." },
+            { l: "Repartir vers le port tranquillement", aide: "propre", p: [58, 32, 10], ok: "Tu rentres en faisant signe de la main. Personne ne te suit.", bruit: "On te suit jusqu'au port, sans monter à bord.", grille: "On te suit jusqu'au port, et on monte à bord." },
+            { l: "Appeler le port pour annoncer une avarie", aide: "interieur", p: [60, 30, 10], ok: "Avarie déclarée, remorquage, et une raison officielle d'être là.", bruit: "L'avarie déclenche une inspection de sécurité au retour.", grille: "L'inspection de sécurité trouve ce qu'il ne fallait pas qu'elle trouve." },
+        ] },
+];
+// ─── LES AFFAIRES COURANTES ─────────────────────────────────────────────────
+// Les 57 affaires écrites à la main sont les marquantes, et elles s'épuisent.
+// Celles-ci ne s'épuisent pas : un problème, ce sur quoi il porte, et assez de
+// combinaisons pour tenir une vie entière sans jamais tomber sur une année
+// vide. Elles se jouent comme les autres : préparation, trois temps, imprévus.
+const ARCH_COURANTES = [
+    { k: "dette", e: "💳", t: "Une dette qu'on ne te rendra pas", fil: "seul", ans: 2, mise: 0, gain: { money: 2800000 },
+        brief: "Quelqu'un te doit de l'argent depuis assez longtemps pour que tout le monde ait compris qu'il ne rendra rien.\n\nIl s'agit de %O. Ce n'est pas une somme qui te manque, c'est une somme que tu as prêtée, et la différence est entièrement dans ta tête — sauf que si tu laisses passer, trois autres personnes vont essayer la même chose dans l'année.",
+        etapes: [
+            { l: "Aller le voir en personne", r: 0.14, ok: "Une conversation de vingt minutes, et un virement dans la semaine.", ko: "Il te promet tout, il ne fait rien, et maintenant il sait que tu te déplaces.", kof: { money: -400000, rep: -3, stress: 18 } },
+            { l: "Récupérer ce qui est récupérable", r: 0.17, ok: "Pas la somme entière, mais l'essentiel, et personne n'a eu besoin de lever la voix.", ko: "Il a tout mis hors d'atteinte avant que tu arrives.", kof: { money: -900000, rep: -4, stress: 22 } },
+        ],
+        obj: ["six cent mille dollars prêtés à un producteur", "deux millions avancés pour un clip jamais tourné", "une caution que tu as posée pour quelqu'un", "l'avance d'un featuring jamais livré", "un prêt à un ami d'enfance", "les frais d'un procès que tu as payés pour un autre", "une participation dans une marque qui n'a jamais existé", "un cachet de scène encaissé par l'organisateur", "quatre cents mille dollars de matériel jamais rendu", "la part d'un associé qui est parti", "un investissement dans un restaurant fermé depuis", "l'argent d'une tournée annulée", "un prêt consenti un soir, sans papier", "trois mois de loyer que tu as réglés pour quelqu'un"] },
+    { k: "vol", e: "🔓", t: "On t'a pris quelque chose", fil: "seul", ans: 2, mise: 0, gain: { money: 1900000, rep: 3 },
+        brief: "On est entré chez toi, ou dans un de tes locaux, et il manque %O.\n\nCe n'est pas la valeur qui te dérange. C'est que celui qui est entré savait où chercher, ce qui veut dire qu'il connaît quelqu'un de chez toi.",
+        etapes: [
+            { l: "Trouver qui a ouvert la porte", r: 0.19, ok: "Un nom en six jours, et il ne travaillera plus jamais pour personne de ton milieu.", ko: "Personne ne parle. Deux employés démissionnent, ce qui te dit tout sans rien prouver.", kof: { money: -300000, rep: -2, stress: 24 } },
+            { l: "Récupérer avant que ça circule", r: 0.22, ok: "Un receleur de l'île l'avait encore. Il te le rend contre l'oubli du reste.", ko: "C'est déjà parti, et celui qui l'a acheté a compris ce qu'il avait.", kof: { money: -700000, rep: -6, stress: 26 } },
+        ],
+        obj: ["deux montres et du liquide", "un disque dur de sessions non sorties", "des bijoux qui étaient à ta mère", "un carnet de textes", "des bandes d'archives de tes débuts", "une guitare signée", "le contenu d'un coffre de bureau", "des prototypes de la prochaine collection", "une voiture de collection", "des téléphones qui n'étaient plus utilisés", "des tableaux achetés il y a dix ans", "une mallette laissée dans une loge"] },
+    { k: "chantage", e: "🧨", t: "Quelqu'un croit te tenir", fil: "seul", ans: 3, mise: 0, gain: { money: 0, rep: 6 },
+        brief: "Quelqu'un prétend avoir %O et demande à être payé pour ne rien en faire.\n\nCe n'est peut-être rien du tout. Le problème d'un chantage, c'est qu'il faut décider sans savoir si l'autre a vraiment quelque chose.",
+        etapes: [
+            { l: "Vérifier ce qu'il a vraiment", r: 0.16, ok: "Il n'a rien d'exploitable. Tu le lui fais savoir et il disparaît.", ko: "Il a bien quelque chose, et il a compris que tu cherchais à vérifier.", kof: { money: -600000, rep: -7, stress: 28 } },
+            { l: "Régler ça une fois pour toutes", r: 0.20, ok: "Un accord, un avocat, une clause, et il ne reviendra pas.", ko: "Il encaisse et revient dix-huit mois plus tard avec la même demande.", kof: { money: -1500000, rep: -5, stress: 30 } },
+        ],
+        obj: ["des photos d'une soirée", "un enregistrement d'une conversation privée", "des relevés bancaires", "des messages que tu as envoyés il y a des années", "une vidéo tournée en studio", "un document interne de ton label", "le témoignage d'un ancien employé", "des images de vidéosurveillance de chez toi"] },
+    { k: "rumeur", e: "🗯️", t: "Une rumeur qui prend", fil: "seul", ans: 2, mise: 0, gain: { rep: 9 },
+        brief: "Il court sur toi une histoire de %O. Elle est fausse, elle est précise, et elle est reprise par des gens sérieux.\n\nDémentir donne du volume. Ne rien dire laisse le champ libre. Il n'y a pas de bonne option, il y a celle que tu choisis.",
+        etapes: [
+            { l: "Trouver d'où ça part", r: 0.15, ok: "Un ancien collaborateur, deux intermédiaires, et la source se tarit d'elle-même.", ko: "Ça part de trois endroits à la fois, ce qui veut dire que quelqu'un l'a organisé.", kof: { rep: -8, stress: 24 } },
+            { l: "Occuper l'espace avec autre chose", r: 0.18, ok: "Tu sors quelque chose de plus gros et la rumeur meurt de faim.", ko: "Ta diversion est vue comme une diversion, ce qui confirme la rumeur.", kof: { money: -500000, rep: -10, stress: 26 } },
+        ],
+        obj: ["une dette de jeu colossale", "un enfant caché", "une faillite imminente", "un problème de santé grave", "une arrestation à l'étranger", "un contrat signé avec quelqu'un que ton public déteste", "une rupture qui n'a pas eu lieu", "un départ définitif de la musique", "une brouille avec un artiste que tu apprécies", "un rachat de ton label"] },
+    { k: "fisc", e: "🏛️", t: "Un contrôle qui tombe mal", fil: "seul", ans: 4, mise: 220000, gain: { money: 0, rep: 4 },
+        brief: "Un contrôle porte sur %O. Rien n'est irrégulier, et c'est justement pour ça qu'il faut s'en occuper : un dossier mal expliqué devient un dossier suspect.",
+        etapes: [
+            { l: "Fournir tout, dans l'ordre", r: 0.12, ok: "Six semaines de pièces justificatives et un classement sans suite.", ko: "Deux pièces manquent et le contrôle s'étend à deux autres exercices.", kof: { money: -1800000, stress: 28 } },
+            { l: "Faire porter ça par un cabinet", r: 0.14, ok: "Le cabinet gère tout, tu ne vois jamais un inspecteur.", ko: "Le cabinet coûte plus que le redressement qu'il évite.", kof: { money: -2400000, stress: 20 } },
+        ],
+        obj: ["tes royalties encaissées à l'étranger", "la société qui détient tes biens", "les frais de ta dernière tournée", "les montages de ta holding", "les dons que tu as déclarés", "la domiciliation de ton label", "la cession de ton catalogue", "tes revenus de marque"] },
+    { k: "faux", e: "🪞", t: "Quelqu'un vend ton nom", fil: "seul", ans: 3, mise: 180000, gain: { money: 1500000, rep: 5 },
+        brief: "On vend %O en se servant de ton nom, sans ton accord et sans te verser un centime.\n\nLa voie légale prend des années. Les gens qui achètent, eux, croient acheter quelque chose de toi.",
+        etapes: [
+            { l: "Faire arrêter la vente", r: 0.17, ok: "Mises en demeure, retraits, et la boutique ferme en trois semaines.", ko: "Ils changent de nom de domaine et reprennent ailleurs le mois suivant.", kof: { money: -500000, rep: -4, stress: 22 } },
+        ],
+        obj: ["des vêtements à ton nom", "un parfum qui n'existe pas", "des places de concert pour des dates inventées", "une application mobile à ton effigie", "des cours de rap prétendument donnés par toi", "une crypto-monnaie qui porte ton nom", "des autographes industriels", "un faux compte qui vend des services"] },
+    { k: "local", e: "🏚️", t: "Un lieu à toi qui pose problème", fil: "seul", ans: 3, mise: 300000, gain: { money: 900000 },
+        brief: "Un lieu dont tu es propriétaire — %O — est devenu un problème : il se passe dedans des choses dont tu n'as jamais été informé et dont tu es juridiquement responsable.",
+        etapes: [
+            { l: "Aller voir ce qui s'y passe", r: 0.16, ok: "Tu comprends en une visite. Les baux sont résiliés dans le mois.", ko: "On te reconnaît sur place, et ta présence devient l'histoire.", kof: { money: -400000, rep: -8, stress: 24 } },
+            { l: "Reprendre la main sur l'exploitation", r: 0.19, ok: "Nouveau gestionnaire, nouveaux contrats, et tu dors mieux.", ko: "L'ancien gestionnaire part avec les cautions des locataires.", kof: { money: -1100000, rep: -3, stress: 26 } },
+        ],
+        obj: ["un entrepôt que tu loues depuis des années", "un immeuble acheté pour le revendre", "un studio que tu sous-loues", "une salle dont tu es actionnaire", "un bar dont tu as pris des parts", "un terrain en friche", "des bureaux que tu n'occupes plus", "un parking lié à une de tes sociétés"] },
+    { k: "proche", e: "🫱", t: "Quelqu'un de proche a fait une bêtise", fil: "seul", ans: 3, mise: 0, gain: { rep: 7 },
+        brief: "Quelqu'un de ton entourage s'est mis dans une situation qui implique %O, et ton nom est cité parce que ton nom est toujours cité.\n\nTu peux le sortir de là, ou le laisser apprendre. Les deux coûtent quelque chose.",
+        etapes: [
+            { l: "Le sortir de là discrètement", r: 0.15, ok: "Avocat, caution, silence. Personne n'a su, et il te doit quelque chose.", ko: "Ça se sait, et on retient que tu protèges les gens qui font ça.", kof: { money: -800000, rep: -9, stress: 26 } },
+            { l: "Le laisser assumer", r: 0.13, ok: "Il assume, il en prend pour son grade, et il te respecte davantage.", ko: "Il raconte partout que tu l'as laissé tomber, et il n'a pas tout à fait tort.", kof: { rep: -6, stress: 30 } },
+        ],
+        obj: ["un accident de voiture", "une bagarre filmée", "une affaire de stupéfiants", "un chèque sans provision", "une dette auprès de gens dangereux", "une arrestation pour conduite en état d'ivresse", "un conflit avec un bailleur", "une plainte pour violence"] },
+    { k: "depart", e: "🚪", t: "Un départ qui se passe mal", fil: "seul", ans: 4, mise: 0, gain: { money: 0, rep: 5 },
+        brief: "Quelqu'un qui travaillait pour toi s'en va en mauvais termes, et il part avec %O.\n\nIl ne va rien faire tout de suite. Les gens qui partent fâchés attendent le moment où ça fera le plus mal.",
+        etapes: [
+            { l: "Négocier un départ propre", r: 0.13, ok: "Indemnité, clause de confidentialité, poignée de main. C'est cher et c'est fini.", ko: "Il signe et il garde une copie de tout, ce qui ne vaut pas mieux qu'avant.", kof: { money: -1200000, stress: 24 } },
+            { l: "Récupérer ce qu'il emporte", r: 0.21, ok: "Tout revient, vérifié, et il n'a plus rien à monnayer.", ko: "Il comprend ce que tu cherches, et ça lui donne une idée de ce que ça vaut.", kof: { money: -700000, rep: -5, stress: 28 } },
+        ],
+        obj: ["le fichier de tes contacts", "les codes de tes comptes professionnels", "des documents comptables", "une copie de ton répertoire de démos", "la connaissance de tous tes montages", "les contrats de ton label", "des photos et des vidéos de dix ans de coulisses", "les plans de ta sécurité"] },
+    { k: "contrat", e: "✒️", t: "Un contrat qui t'étouffe", fil: "seul", ans: 5, mise: 400000, gain: { money: 4200000 },
+        brief: "Un engagement signé il y a des années — %O — te coûte chaque mois plus qu'il ne te rapporte, et il se reconduit tout seul.",
+        etapes: [
+            { l: "Faire relire par quelqu'un de bon", r: 0.12, ok: "Une clause mal rédigée, et ta sortie est négociable.", ko: "Le contrat est solide. Trois cabinets te disent la même chose.", kof: { money: -700000, stress: 20 } },
+            { l: "Obtenir la sortie", r: 0.19, ok: "Ils préfèrent une sortie négociée à un jugement qui ferait jurisprudence.", ko: "Ils choisissent le procès, et le procès durera des années.", kof: { money: -2000000, stress: 28 } },
+        ],
+        obj: ["un contrat d'édition reconduit tacitement", "un engagement de résidence annuel", "un partenariat de marque exclusif", "un bail commercial sur un local vide", "une clause de non-concurrence", "un contrat de distribution dépassé", "un mandat de gestion sur ton patrimoine", "un accord de merchandising"] },
+    { k: "securite", e: "🛡️", t: "Quelqu'un qui tourne autour de chez toi", fil: "seul", ans: 3, mise: 150000, gain: { rep: 4, sante: 4 },
+        brief: "Depuis quelques semaines, il y a %O autour de toi. Rien de menaçant au sens strict, et exactement ce qui finit mal quand on ne s'en occupe pas.",
+        etapes: [
+            { l: "Identifier la personne", r: 0.16, ok: "Un nom, une adresse, un avocat, une mise en demeure. Ça s'arrête.", ko: "Tu l'identifies, et le fait d'être identifié l'excite davantage.", kof: { rep: -3, stress: 30, sante: -8 } },
+            { l: "Renforcer sans en faire une affaire", r: 0.11, ok: "Caméras, rondes, un chauffeur qui regarde les rétroviseurs. Plus rien.", ko: "Le dispositif se remarque, et c'est l'histoire de la semaine.", kof: { money: -600000, rep: -4, stress: 22 } },
+        ],
+        obj: ["une voiture garée trop souvent devant chez toi", "un homme qui t'attend à la sortie du studio", "des lettres qui arrivent chaque semaine", "quelqu'un qui connaît ton emploi du temps", "un drone au-dessus de ta propriété", "des gens qui suivent tes enfants à distance", "un ancien employé qui ne comprend pas son licenciement", "des messages de plus en plus précis"] },
+    { k: "asso", e: "🤲", t: "On te demande de l'argent", fil: "seul", ans: 4, mise: 0, gain: { rep: 11 },
+        brief: "On te demande de financer %O. Ce n'est pas une arnaque, ce n'est pas tout à fait net non plus, et les gens qui demandent comptent vraiment sur toi.",
+        etapes: [
+            { l: "Vérifier avant de signer", r: 0.12, ok: "Les comptes tiennent. Tu finances, et l'argent arrive où il doit arriver.", ko: "Les comptes ne tiennent pas, et refuser après avoir vérifié passe mal.", kof: { money: -500000, rep: -6, stress: 18 } },
+            { l: "Donner et accompagner", r: 0.15, ok: "Tu finances et tu suis le dossier. Deux ans plus tard, ça existe vraiment.", ko: "Tu finances, personne ne suit, et l'argent disparaît dans les frais.", kof: { money: -1600000, rep: -5, stress: 22 } },
+        ],
+        obj: ["un club de sport de ton quartier", "une école de musique en difficulté", "une association qui s'occupe de jeunes", "un festival local qui va fermer", "une bibliothèque de quartier", "un centre social menacé de fermeture", "une équipe de jeunes qui n'a plus de bus", "un atelier d'écriture dans un lycée"] },
+];
+// On fabrique l'affaire au moment où on te la propose, jamais avant.
+const COURANTES_CLES = (() => {
+    const out = [];
+    ARCH_COURANTES.forEach((a, ai) => a.obj.forEach((_, oi) => out.push(ai + "|" + oi)));
+    return out;
+})();
+function couranteDepuisCle(cle) {
+    const p = String(cle).split("|");
+    const a = ARCH_COURANTES[+p[0]];
+    const ob = a && a.obj[+p[1]];
+    if (!a || !ob)
+        return null;
+    return { id: "af_c_" + a.k + "_" + p[1], e: a.e, t: a.t, fil: a.fil, courante: true,
+        req: { ans: a.ans }, mise: a.mise, gain: { ...a.gain },
+        brief: composerFr(a.brief, { O: ob }),
+        etapes: a.etapes.map(x => ({ ...x, kof: { ...x.kof } })),
+        gagne: "C'est réglé, et il n'en restera rien dans six mois.\n\nCe genre d'affaire ne fait pas une histoire. Elle fait partie du prix d'être qui tu es, et tu viens de le payer sans y laisser de plume.",
+        perd: "Ça n'a pas marché, et ce genre de chose ne s'oublie pas tout seul : ça revient, un peu plus gros, un peu plus tard." };
+}
+const AFFAIRES_COURANTES = COURANTES_CLES.map(couranteDepuisCle).filter(Boolean);
 // ─── CE QUE TU FAIS POUR TOI ────────────────────────────────────────────────
 // Les affaires personnelles ne passent par aucun classement et ne rapportent
 // aucun crédit : ni service rendu, ni point d'influence, ni place dans une
-// hiérarchie. On les joue qu'on soit du cercle ou pas. Un disciple baptisé n'y
-// touche pas, et c'est tout le sens de son baptême.
-const AFF_ECHECS_MAX = 2; // deux ratés et l'affaire est perdue
-const AFF_HOSP_SEUIL = 20; // une santé qui tombe là-dessous envoie à l'hôpital
-const AFF_HOSP_JOURS = [9, 24]; // entre neuf et vingt-quatre jours d'arrêt
-function affaireDef(id) { return AFFAIRES.find(a => a.id === id) || null; }
+// hiérarchie. Un disciple baptisé n'y touche pas.
+//
+// Une affaire ne se choisit pas dans une liste et ne se refuse pas : elle
+// ARRIVE, à un moment de ta vie où elle a un sens. Ce que tu décides, c'est
+// COMMENT — tu dépenses dans un nombre de places limité et tu vois tes chances
+// bouger. Le délai que tu as, c'est du temps de préparation, pas une porte de
+// sortie : à son terme, tu y vas avec ce que tu as. Puis trois TEMPS, un
+// imprévu à trancher à chaque fois, et quatre façons d'en sortir.
+const AFF_PLACES_BASE = 3; // places de préparatifs, avant bonus
+const AFF_TEMPS = 3; // trois temps par affaire
+const AFF_PREP_DELAI = [24, 52]; // jours de préparation avant que ça se fasse sans toi
+const AFF_HOSP_SEUIL = 20;
+const AFF_HOSP_JOURS = [9, 24];
+const AFF_REPROPOSE = [240, 540]; // une affaire ratée revient entre 8 et 18 mois
+const AFF_GARANTIE = 365; // au moins une proposition par an, à vie
+const AFF_ENTRE_DEUX = 90; // jamais deux coup sur coup : trois mois au moins
+const AFF_CHANCE_JOUR = 0.004;
+const AFF_CHRONO = 22; // secondes pour trancher un imprévu       // le tirage est quotidien : il doit rester rare
+// Tout ce qui peut t'arriver : les marquantes, puis celles qui reviennent.
+const AFF_TOUTES = [...AFFAIRES, ...AFFAIRES_COURANTES];
+const AFF_REJOUABLE = 5 * 365; // une affaire courante revient après cinq ans
+function affaireDef(id) { return AFF_TOUTES.find(a => a.id === id) || null; }
 function estDisciple(gs) { return !!(gs && gs.nael && gs.nael.baptise); }
-// Pourquoi une affaire n'est pas disponible. null = elle l'est.
-function affaireBloquee(gs, a) {
+// ── Combien de places de préparatifs ──────────────────────────────────────
+// Un homme installé prépare mieux qu'un débutant : il a une équipe.
+function placesPrep(gs) {
+    let n = AFF_PLACES_BASE;
+    if ((gs.careerYears || 0) >= 8)
+        n++;
+    const eq = (gs.staff || []).filter(s => /securit|garde|chauffeur|avocat|manager/i.test(String(s.role || ""))).length;
+    if (eq >= 3)
+        n++;
+    if ((gs.money || 0) >= 500000000)
+        n++;
+    return Math.min(6, n);
+}
+function prepDispo(a) {
+    return PREPARATIFS.filter(p => !p.fils || p.fils.indexOf(a.fil) >= 0);
+}
+function prepParCle(k) { return PREPARATIFS.find(p => p.k === k) || null; }
+function coutPrep(ks) { return (ks || []).reduce((n, k) => n + ((prepParCle(k) || {}).cout || 0), 0); }
+function joursPrep(ks) { return (ks || []).reduce((n, k) => Math.max(n, (prepParCle(k) || {}).jours || 0), 0); }
+function tagsPrep(ks) { return (ks || []).flatMap(k => (prepParCle(k) || {}).tags || []); }
+// Ce que la préparation retire au risque de chaque temps.
+function remisePrep(ks) {
+    const r = (ks || []).reduce((n, k) => n + ((prepParCle(k) || {}).r || 0), 0);
+    return Math.max(-0.10, Math.min(0.42, r)); // plafonnée : jamais d'affaire gagnée d'avance
+}
+// Ce que la préparation amortit si on se fait prendre.
+function amortiPrep(ks) {
+    const c = (ks || []).reduce((n, k) => n + ((prepParCle(k) || {}).cal || 0), 0);
+    return Math.max(0, Math.min(0.75, c));
+}
+// ── Le risque d'un temps ──────────────────────────────────────────────────
+function risqueTemps(gs, aff, def) {
+    if (!def)
+        return 0;
+    const e = def.etapes[Math.min(aff.temps || 0, def.etapes.length - 1)] || def.etapes[0];
+    let r = (e.r || 0.15) + 0.06 * (aff.temps || 0); // ça se tend en avançant
+    r += (aff.bruit || 0) * 0.11; // le bruit déjà fait se paie
+    r += Math.max(0, ((gs.stress || 0) - 40) / 100) * 0.30;
+    const sev = (gs.addictions || []).reduce((s, x) => s + (x.severity || 0), 0);
+    r += Math.min(0.12, sev * 0.012);
+    if ((gs.health || 100) < 45)
+        r += 0.08;
+    r -= remisePrep(aff.prep);
+    // Les gens qu'on emmène comptent, mais moins que ce qu'on a préparé.
+    const nEq = (aff.equipe || []).length;
+    if (nEq)
+        r -= Math.min(0.12, 0.045 * nEq);
+    if (e.ou && gs.currentCity !== e.ou && (aff.prep || []).indexOf("sur_place") < 0)
+        r += 0.22;
+    return Math.max(0.04, Math.min(0.88, r));
+}
+// ── Les imprévus ──────────────────────────────────────────────────────────
+function imprevusPour(fil) {
+    return IMPREVUS.filter(i => i.fil === fil || i.fil === "tous");
+}
+function tirerImprevu(fil, vus) {
+    const pool = imprevusPour(fil).filter(i => (vus || []).indexOf(i.txt) < 0);
+    const src = pool.length ? pool : imprevusPour(fil);
+    return src[Math.floor(Math.random() * src.length)] || null;
+}
+// Une réaction qui s'appuie sur un préparatif qu'on a pris marche beaucoup
+// mieux. C'est là que la préparation se paie vraiment.
+function peseeReaction(reac, ks, tagsEnPlus) {
+    const [p, b, g] = reac.p;
+    const t = [...tagsPrep(ks), ...(tagsEnPlus || [])];
+    const aide = reac.aide && t.indexOf(reac.aide) >= 0;
+    if (!aide)
+        return { p, b, g, aide: false };
+    return { p: p + 28, b: Math.max(4, b - 16), g: Math.max(1, Math.round(g * 0.35)), aide: true };
+}
+function issueReaction(reac, ks, tagsEnPlus) {
+    const w = peseeReaction(reac, ks, tagsEnPlus);
+    const tot = w.p + w.b + w.g;
+    const x = Math.random() * tot;
+    if (x < w.p)
+        return "ok";
+    if (x < w.p + w.b)
+        return "bruit";
+    return "grille";
+}
+// ─── QUI VIENT AVEC TOI, ET CE QUE TU SAIS ──────────────────────────────────
+// Une affaire ne se joue pas seul derrière un écran de pourcentages. Tu
+// choisis des gens — les tiens, ceux de ton équipe, ceux du milieu d'où tu
+// viens — et chacun apporte une compétence, une loyauté, et un risque de
+// parler. Tout ce que tu ne vas pas chercher, tu ne le sais pas : les chiffres
+// ne s'affichent que si tu les as gagnés.
+const AFF_PLACES_EQUIPE = 2; // des gens, pas des cases : on en prend peu
+const AFF_FUITE_BASE = 0.06; // même bien entouré, quelqu'un peut parler
+const AFF_CASH_PAS = [250000, 500000, 1000000, 2000000]; // ce qu'on peut emporter en liquide
+// ── Les gens que tu peux emmener ──────────────────────────────────────────
+// Ils ne sortent pas d'une table : ce sont ceux de ta vie. Younes, ton équipe,
+// et deux ou trois noms du milieu d'où tu viens, qui ne changent pas d'une
+// affaire à l'autre.
+const EQ_ROLES = {
+    manager: { tags: ["plan", "presse"], quoi: "Il connaît ton agenda mieux que toi, et il sait à qui parler." },
+    avocat: { tags: ["propre", "parole"], quoi: "Il ne t'empêche pas de te planter. Il te sort de ce qui suit." },
+    securite: { tags: ["force", "sortie"], quoi: "Il passe devant, il regarde partout, et personne ne discute." },
+    chauffeur: { tags: ["sortie", "discret"], quoi: "Il attend moteur allumé et il ne demande jamais rien." },
+    agent: { tags: ["plan", "interieur"], quoi: "Il a le numéro de gens que tu ne devrais pas connaître." },
+    coach: { tags: ["calme"], quoi: "Il te tient debout quand la nuit s'étire." },
+    secu: { tags: ["force", "sortie"], quoi: "Il passe devant, il regarde partout, et personne ne discute." },
+    presse: { tags: ["presse", "parole"], quoi: "Il sait quoi dire au téléphone à trois heures du matin." },
+    prod: { tags: ["calme", "discret"], quoi: "Il a vu passer trente ans de nuits comme celle-là." },
+    compta: { tags: ["propre", "liquide"], quoi: "Il fait rentrer n'importe quelle somme dans une colonne." },
+};
+// Le sujet d'une affaire, et à quel point c'est illégal. C'est ce qui décide
+// de qui accepte de venir : on ne demande pas la même chose à Falltos et à
+// quelqu'un qui passe ses nuits dehors.
+const SUJETS_FIL = {
+    ravito: { sujet: "weed", legal: 1 },
+    poudre: { sujet: "coke", legal: 0 },
+    paris: { sujet: "argent", legal: 1 },
+    facade: { sujet: "business", legal: 2 },
+    seul: { sujet: "carriere", legal: 2 },
+    nassau: { sujet: "local", legal: 2 },
+    reseau: { sujet: "femmes", legal: 0 },
+};
+const SUJETS_COURANTE = {
+    dette: { sujet: "argent", legal: 2 }, vol: { sujet: "vol", legal: 2 },
+    chantage: { sujet: "chantage", legal: 1 }, rumeur: { sujet: "presse", legal: 3 },
+    fisc: { sujet: "argent", legal: 2 }, faux: { sujet: "business", legal: 2 },
+    local: { sujet: "local", legal: 2 }, proche: { sujet: "proche", legal: 2 },
+    depart: { sujet: "business", legal: 2 }, contrat: { sujet: "business", legal: 3 },
+    securite: { sujet: "securite", legal: 2 }, asso: { sujet: "argent", legal: 3 },
+};
+function sujetAffaire(def) {
+    if (!def)
+        return { sujet: "carriere", legal: 2 };
+    if (def.courante) {
+        const k = String(def.id || "").replace(/^af_c_/, "").replace(/_\d+$/, "");
+        return SUJETS_COURANTE[k] || { sujet: "carriere", legal: 2 };
+    }
+    return SUJETS_FIL[def.fil] || { sujet: "carriere", legal: 2 };
+}
+// Ses amis. Aucun n'est inventé : ce sont ceux avec qui il traîne déjà dans le
+// jeu. Chacun est bon à quelque chose, refuse certaines choses, et il faut
+// qu'il te doive assez pour se déplacer.
+const AMIS_TERRAIN = [
+    { k: "younes_berkani", nom: "Younes Berkani", emoji: "💼", sof: true,
+        tags: ["plan", "parole", "presse"], sujets: ["carriere", "business", "presse", "argent", "proche"],
+        refus: ["femmes"], seuil: 0, loy: 96, bav: 3, cout: 0,
+        quoi: "Il désapprouve, il vient quand même, et il ne dira jamais rien.",
+        non: "Il te l'a dit en face : pas ça. Il préfère partir que t'aider là-dessus." },
+    { k: "falltos", nom: "Falltos", emoji: "✝️",
+        tags: ["parole", "calme", "propre"], sujets: ["carriere", "business", "presse", "proche", "asso"],
+        refus: ["coke", "weed", "femmes", "vol", "chantage"], legalMin: 2, seuil: 55, loy: 94, bav: 6, cout: 0,
+        quoi: "Il vient si ça reste à peu près propre. Il ne ment pas, même pour toi.",
+        non: "Il t'écoute jusqu'au bout, puis il dit non. Ce genre de chose, il n'y touche plus." },
+    { k: "drake", nom: "Drake", emoji: "🦉",
+        tags: ["plan", "presse", "liquide"], sujets: ["argent", "business", "presse", "carriere"],
+        refus: ["coke", "femmes"], seuil: 60, loy: 72, bav: 22, cout: 0,
+        quoi: "Il connaît les gens qui signent les chèques et ceux qui les encaissent.",
+        non: "Il a un empire à protéger. Il te souhaite bonne chance, et c'est tout." },
+    { k: "Theweeknd", nom: "The Weeknd", emoji: "🌙", alias: ["the_weeknd"],
+        tags: ["interieur", "discret", "nuit"], sujets: ["coke", "local", "carriere"],
+        refus: ["presse", "femmes"], seuil: 60, loy: 78, bav: 18, cout: 0,
+        quoi: "Il connaît ces nuits-là mieux que toi, et il n'a peur de rien à trois heures du matin.",
+        non: "Il n'est pas d'humeur, et il ne t'expliquera pas pourquoi." },
+    { k: "travis_scott", nom: "Travis Scott", emoji: "🌵",
+        tags: ["interieur", "discret"], sujets: ["weed", "local", "carriere"],
+        refus: ["coke", "femmes"], seuil: 55, loy: 70, bav: 30, cout: 0,
+        quoi: "Il connaît du monde partout, et il arrive toujours avec trois personnes de plus.",
+        non: "Il ne touche pas à ça, et il te dit de ne pas y toucher non plus." },
+    { k: "jack_grealish", nom: "Jack Grealish", emoji: "🍺",
+        tags: ["force", "sortie"], sujets: ["local", "securite", "vol", "proche"],
+        refus: ["coke", "femmes", "argent"], seuil: 55, loy: 74, bav: 38, cout: 0,
+        quoi: "Il n'a peur de personne et il ne réfléchit pas longtemps. C'est l'avantage et le problème.",
+        non: "Il a un club, un contrat et un agent qui lit ses messages. Pas celle-là." },
+    { k: "jul", nom: "Jul", emoji: "👽",
+        tags: ["discret", "calme"], sujets: ["local", "proche", "carriere", "presse"],
+        refus: ["femmes", "coke"], seuil: 60, loy: 88, bav: 8, cout: 0,
+        quoi: "Il ne pose pas de questions et il ne raconte rien à personne. Jamais.",
+        non: "Il reste en dehors de ça. Il te le dit gentiment, mais il ne bougera pas." },
+    { k: "r_don_toliver", nom: "Don Toliver", emoji: "📻",
+        tags: ["nuit", "interieur"], sujets: ["weed", "local"],
+        refus: ["argent", "presse", "femmes"], seuil: 55, loy: 66, bav: 34, cout: 0,
+        quoi: "Il est de toutes les nuits et il sait à qui parler dans n'importe quelle ville.",
+        non: "Il ne se sent pas concerné, et il ne va pas faire semblant." },
+];
+function scoreAmi(gs, a) {
+    const r = gs.relations || {};
+    if (a.sof)
+        return gs.younesParti ? 0 : (r.younes_berkani ? (r.younes_berkani.score || 0) : 70);
+    let m = r[a.k] ? (r[a.k].score || 0) : 0;
+    (a.alias || []).forEach(x => { if (r[x] && (r[x].score || 0) > m)
+        m = r[x].score || 0; });
+    return m;
+}
+// Est-ce qu'il vient ? Oui, non, ou peut-être — et on dit pourquoi.
+function reponseAmi(gs, a, def) {
+    const { sujet, legal } = sujetAffaire(def);
+    if (a.sof && gs.younesParti)
+        return { etat: "parti", dit: "Il est parti. Il ne répond plus." };
+    const sc = scoreAmi(gs, a);
+    if ((a.refus || []).indexOf(sujet) >= 0)
+        return { etat: "non", dit: a.non };
+    if (a.legalMin !== undefined && legal < a.legalMin)
+        return { etat: "non", dit: a.non };
+    if (sc < (a.seuil || 0))
+        return { etat: "loin",
+            dit: "Vous ne vous parlez plus assez pour que tu lui demandes ça." };
+    if ((a.sujets || []).indexOf(sujet) >= 0)
+        return { etat: "oui",
+            dit: "Il est à sa place sur ce coup-là.", chance: 1 };
+    // Hors de son terrain : il peut venir, il peut se défiler au dernier moment.
+    const ch = Math.max(0.25, Math.min(0.92, (sc - 40) / 70));
+    return { etat: "peutetre", chance: ch,
+        dit: `Ce n'est pas son monde. Il viendra peut-être, ou il se décommandera la veille.` };
+}
+function equipiersDispo(gs, def) {
+    const out = [];
+    // D'abord ses amis : ceux qui ont un sens pour ce qu'on va faire.
+    AMIS_TERRAIN.forEach(a => {
+        const r = reponseAmi(gs, a, def);
+        if (r.etat === "parti")
+            return;
+        out.push({ k: a.k, nom: a.nom, emoji: a.emoji, tags: a.tags, loy: a.loy, bav: a.bav,
+            cout: a.cout || 0, quoi: a.quoi, ami: true, reponse: r,
+            dispo: r.etat === "oui" || r.etat === "peutetre" });
+    });
+    // Puis son équipe : eux sont payés, et ils ne refusent rien.
+    const staff = [];
+    (gs.staff || []).forEach((x, i) => {
+        if (x.id === "m_younes")
+            return;
+        const rl = EQ_ROLES[x.role];
+        if (!rl)
+            return;
+        const q = Math.max(0.3, Math.min(1.1, x.quality || 0.6));
+        staff.push({ k: "eq_" + x.role + "_" + i, nom: x.name || x.role,
+            emoji: (STAFF_ROLES.find(y => y.role === x.role) || {}).emoji || "👤",
+            tags: rl.tags, loy: Math.round(45 + q * 45), bav: Math.round(34 - q * 18),
+            cout: Math.round((x.salary || 20000) * 1.5), quoi: rl.quoi, dispo: true });
+    });
+    // Jamais deux personnes qui servent à la même chose : on garde les cinq
+    // premières utiles, pour qu'un écran reste un écran.
+    const vus = new Set(out.flatMap(e => e.dispo ? e.tags : []));
+    staff.filter(e => {
+        const neuf = e.tags.some(t => !vus.has(t));
+        e.tags.forEach(t => vus.add(t));
+        return neuf;
+    }).slice(0, 5).forEach(e => out.push(e));
+    return out;
+}
+function equipierPar(gs, k, def) {
+    const l = equipiersDispo(gs, def).find(e => e.k === k);
+    if (l)
+        return l;
+    const a = AMIS_TERRAIN.find(x => x.k === k);
+    return a ? { k: a.k, nom: a.nom, emoji: a.emoji, tags: a.tags, loy: a.loy, bav: a.bav, cout: a.cout || 0,
+        quoi: a.quoi, ami: true, dispo: false } : null;
+}
+function placesEquipe(gs) {
+    let n = AFF_PLACES_EQUIPE;
+    if ((gs.careerYears || 0) >= 10)
+        n++;
+    if ((gs.milieuRang || 0) >= 60)
+        n++;
+    return Math.min(4, n);
+}
+function tagsEquipe(gs, ks, def) { return (ks || []).flatMap(k => (equipierPar(gs, k, def) || {}).tags || []); }
+// Au moment de partir, ceux qui n'étaient pas sûrs d'eux tranchent. Celui qui
+// se décommande n'est pas là, et tu l'apprends sur place.
+function quiSeDecommande(gs, ks, def) {
+    const out = [];
+    (ks || []).forEach(k => {
+        const e = equipierPar(gs, k, def);
+        if (!e || !e.reponse)
+            return;
+        const c = e.reponse.chance;
+        if (c !== undefined && c < 1 && Math.random() >= c)
+            out.push(e);
+    });
+    return out;
+}
+function coutEquipe(gs, ks, def) { return (ks || []).reduce((n, k) => n + ((equipierPar(gs, k, def) || {}).cout || 0), 0); }
+// Qui sait quoi : chaque personne au courant est une fuite possible. Un fidèle
+// ne parle presque jamais ; quelqu'un qui parle beaucoup finit par parler.
+function risqueFuite(gs, ks, def) {
+    const eq = (ks || []).map(k => equipierPar(gs, k, def)).filter(Boolean);
+    if (!eq.length)
+        return 0;
+    const p = eq.reduce((n, e) => n + (e.bav / 100) * (1 - e.loy / 140), 0);
+    return Math.max(0, Math.min(0.55, AFF_FUITE_BASE + p));
+}
+// Celui qui parle, s'il y en a un : c'est lui qui reviendra.
+function quiParle(gs, ks, def) {
+    const eq = (ks || []).map(k => equipierPar(gs, k, def)).filter(Boolean);
+    if (!eq.length)
+        return null;
+    const poids = eq.map(e => ({ e, w: (e.bav / 100) * (1 - e.loy / 140) }));
+    const tot = poids.reduce((n, x) => n + x.w, 0);
+    if (tot <= 0)
+        return null;
+    let x = Math.random() * tot;
+    for (const o of poids) {
+        x -= o.w;
+        if (x <= 0)
+            return o.e;
+    }
+    return poids[0].e;
+}
+// ── Ce que tu sais ────────────────────────────────────────────────────────
+// Les pourcentages ne sont pas un dû. Tu les obtiens en allant voir.
+function savoirAffaire(gs, en, def) {
+    const t = [...tagsPrep(en && en.prep), ...tagsEquipe(gs, en && en.equipe, def)];
+    return {
+        risque: t.indexOf("repere") >= 0 || t.indexOf("plan") >= 0, // tu as vu les lieux, ou quelqu'un a préparé
+        prochain: t.indexOf("interieur") >= 0, // quelqu'un dedans te dit ce qui vient
+        chances: t.indexOf("propre") >= 0 || t.indexOf("plan") >= 0, // tu sais ce que vaut chaque option
+    };
+}
+const MOTS_RISQUE = [
+    { max: 0.12, m: "c'est jouable", c: "#7ce0a4" },
+    { max: 0.24, m: "ça peut passer", c: "#b9d98a" },
+    { max: 0.38, m: "ça sent mauvais", c: "#e8963c" },
+    { max: 0.55, m: "c'est très mauvais", c: "#f09a6a" },
+    { max: 1.01, m: "c'est de la folie", c: "#f0756a" },
+];
+function motRisque(r) { return MOTS_RISQUE.find(x => r < x.max) || MOTS_RISQUE[MOTS_RISQUE.length - 1]; }
+const MOTS_CHANCE = [
+    { min: 75, m: "plutôt sûr", c: "#7ce0a4" },
+    { min: 58, m: "ça devrait", c: "#b9d98a" },
+    { min: 45, m: "à pile ou face", c: "#e8963c" },
+    { min: 0, m: "très risqué", c: "#f0756a" },
+];
+function motChance(pc) { return MOTS_CHANCE.find(x => pc >= x.min) || MOTS_CHANCE[MOTS_CHANCE.length - 1]; }
+// ── Le liquide qu'on emporte ──────────────────────────────────────────────
+// Certaines choses ne se règlent qu'avec des billets, sur place, tout de suite.
+function cashDispo(en) { return Math.max(0, (en && en.cash) || 0); }
+function cashAssez(en, prix) { return cashDispo(en) >= (prix || 0); }
+// ── Ce que ça coûte à quelqu'un ───────────────────────────────────────────
+// Certaines options marchent mieux parce qu'elles abîment une personne.
+const PRIX_HUMAIN = {
+    proche: { l: "quelqu'un de tes proches le paiera", e: "💔" },
+    innocent: { l: "quelqu'un qui n'avait rien demandé", e: "🩸" },
+    parole: { l: "ta parole dans le milieu", e: "🤝" },
+};
+// ── Le dossier qui se construit ───────────────────────────────────────────
+// Rien ne disparaît. Chaque trace laissée va dans un dossier que quelqu'un
+// finit par ouvrir, et ce quelqu'un a un nom.
+const ENQUETEURS = [
+    { nom: "Daniel Pratt", emoji: "🕵️", quoi: "Inspecteur de la Royal Bahamas Police Force, section financière." },
+    { nom: "Claire Vasseur", emoji: "📰", quoi: "Journaliste d'investigation, pigiste, obstinée." },
+    { nom: "Marc Oliveira", emoji: "📂", quoi: "Contrôleur fiscal détaché, deux ans sur le même dossier." },
+];
+const ENQ_PALIERS = [
+    { pts: 3, quoi: "des questions", txt: "Quelqu'un pose des questions sur toi, sans se cacher." },
+    { pts: 6, quoi: "une convocation", txt: "On te demande de venir répondre à quelques questions." },
+    { pts: 10, quoi: "une perquisition", txt: "Ils arrivent chez toi avec un papier signé." },
+    { pts: 15, quoi: "une procédure", txt: "Le dossier passe au parquet." },
+];
+function enqueteNiveau(gs) {
+    const p = (gs.enquete && gs.enquete.points) || 0;
+    let n = null;
+    ENQ_PALIERS.forEach(x => { if (p >= x.pts)
+        n = x; });
+    return n;
+}
+function prochainPalier(gs) {
+    const p = (gs.enquete && gs.enquete.points) || 0;
+    return ENQ_PALIERS.find(x => p < x.pts) || null;
+}
+// ── Ta réputation dans le milieu ──────────────────────────────────────────
+// Ce n'est pas la célébrité. C'est ce qu'on dit de toi là où on ne parle pas
+// aux journalistes : tenir parole, payer ce qu'on doit, ne pas se faire voir.
+const MILIEU_RANGS = [
+    { min: 80, l: "on t'apporte ce qu'on n'apporte à personne", c: "#f0c98a" },
+    { min: 62, l: "on te fait confiance", c: "#d9b65f" },
+    { min: 42, l: "on te connaît", c: "rgba(255,255,255,.7)" },
+    { min: 22, l: "on se méfie de toi", c: "#e8963c" },
+    { min: 0, l: "plus personne ne veut traiter avec toi", c: "#f0756a" },
+];
+function milieuRang(gs) {
+    const v = gs.milieuRang === undefined ? 45 : gs.milieuRang;
+    return { ...(MILIEU_RANGS.find(x => v >= x.min) || MILIEU_RANGS[MILIEU_RANGS.length - 1]), v };
+}
+// ── Le rythme : une nuit, ou des semaines ─────────────────────────────────
+// Une affaire courante se règle en une soirée. Une des sept grandes se joue
+// par rendez-vous, à des dates où il faut être là.
+function rythmeAffaire(def) { return def && def.courante ? "nuit" : "semaines"; }
+function delaiEntreTemps(def) {
+    if (rythmeAffaire(def) === "nuit")
+        return 0;
+    return 6 + Math.floor(Math.random() * 16); // de six jours à trois semaines
+}
+// Ce qu'une option "efficace" coûte à quelqu'un d'autre. On nomme toujours la
+// personne : c'est tout l'intérêt.
+function proches(gs) {
+    const noms = [];
+    const r = gs.romance || {};
+    if (r.partner) {
+        const c = CHARS_BY_ID[r.partner];
+        noms.push({ id: r.partner, nom: c ? c.name : "ta femme", lien: "ta compagne" });
+    }
+    (gs.children || []).forEach(e => { if (e && e.name)
+        noms.push({ id: null, nom: e.name, lien: "ton enfant" }); });
+    Object.entries(gs.relations || {}).forEach(([id, v]) => {
+        const c = CHARS_BY_ID[id];
+        if (c && (v.score || 0) >= 70 && !isElite(c))
+            noms.push({ id, nom: c.name, lien: "quelqu'un qui te faisait confiance" });
+    });
+    return noms;
+}
+function appliquerPrixHumain(state, qui) {
+    if (qui === "parole") {
+        return { etat: { ...state, milieuRang: Math.max(0, (state.milieuRang === undefined ? 45 : state.milieuRang) - 11) },
+            dit: "Tu as donné ta parole et tu ne l'as pas tenue. Ça se saura là où ça compte." };
+    }
+    if (qui === "innocent") {
+        return { etat: { ...state, poidsAffaires: ((state.poidsAffaires || 0) + 1),
+                stress: Math.min(100, (state.stress || 0) + 9) },
+            dit: "Quelqu'un qui n'avait rien demandé a payé pour toi. Personne ne le saura, et tu le sauras." };
+    }
+    const L = proches(state);
+    if (!L.length)
+        return { etat: { ...state, poidsAffaires: ((state.poidsAffaires || 0) + 1) },
+            dit: "Il n'y avait personne de proche à abîmer. C'est aussi une information." };
+    const p = L[Math.floor(Math.random() * L.length)];
+    const rels = { ...(state.relations || {}) };
+    if (p.id && rels[p.id])
+        rels[p.id] = { ...rels[p.id], score: Math.max(0, (rels[p.id].score || 0) - 18) };
+    return { etat: { ...state, relations: rels, poidsAffaires: ((state.poidsAffaires || 0) + 1),
+            stress: Math.min(100, (state.stress || 0) + 7) },
+        dit: `${p.nom} va le payer — ${p.lien}, et tu n'as rien demandé.` };
+}
+// Une trace, une fuite, un papier : tout finit dans le même dossier.
+function nourrirEnquete(state, pts, quoi) {
+    const e = state.enquete || { nom: null, points: 0, depuis: null, vu: [] };
+    let nom = e.nom, emoji = e.emoji, pres = e.quoi;
+    if (!nom) {
+        const q = ENQUETEURS[Math.floor(Math.random() * ENQUETEURS.length)];
+        nom = q.nom;
+        emoji = q.emoji;
+        pres = q.quoi;
+    }
+    return { ...state, enquete: { ...e, nom, emoji, quoi: pres,
+            points: (e.points || 0) + pts, depuis: e.depuis || state.currentDate,
+            vu: [...(e.vu || []), quoi].slice(-12) } };
+}
+// À la fin d'une affaire, on tire : est-ce que quelqu'un a parlé ? Si oui, on
+// sait qui, et ça ne s'oublie pas.
+function tirerFuite(state, en, def) {
+    const r = risqueFuite(state, en && en.equipe, def);
+    if (!r || Math.random() >= r)
+        return { etat: state, qui: null };
+    const q = quiParle(state, en.equipe, def);
+    if (!q)
+        return { etat: state, qui: null };
+    const f = { qui: q.k, nom: q.nom, emoji: q.emoji, affaire: def ? def.id : null,
+        titre: def ? def.t : "", date: state.currentDate, repris: false };
+    const avec = nourrirEnquete({ ...state, fuites: [f, ...(state.fuites || [])].slice(0, 12) }, 2, `${q.nom} a parlé de « ${def ? def.t : "une affaire"} »`);
+    return { etat: avec, qui: q };
+}
+function bougerMilieu(state, n) {
+    const v = state.milieuRang === undefined ? 45 : state.milieuRang;
+    return { ...state, milieuRang: Math.max(0, Math.min(100, v + n)) };
+}
+// ── Où en est l'affaire ───────────────────────────────────────────────────
+function affaireEnCours(gs) {
+    const en = gs && gs.affaire;
+    if (!en)
+        return null;
+    const def = affaireDef(en.id);
+    if (!def)
+        return null;
+    const prete = !en.pretLe || gs.currentDate >= en.pretLe;
+    const joursRestants = en.limiteLe ? Math.ceil((en.limiteLe - gs.currentDate) / 86400000) : null;
+    return { en, def, prete, joursRestants,
+        sansPreparation: en.phase === "prep" && joursRestants !== null && joursRestants <= 0,
+        places: placesPrep(gs), placesEq: placesEquipe(gs),
+        cout: coutPrep(en.prep), coutEq: coutEquipe(gs, en.equipe, def),
+        cash: cashDispo(en), jours: joursPrep(en.prep),
+        remise: remisePrep(en.prep), amorti: amortiPrep(en.prep),
+        fuite: risqueFuite(gs, en.equipe, def),
+        savoir: savoirAffaire(gs, en, def),
+        tags: [...tagsPrep(en.prep), ...tagsEquipe(gs, en.equipe, def)],
+        rythme: rythmeAffaire(def),
+        risque: risqueTemps(gs, en, def),
+        reste: AFF_TEMPS - (en.temps || 0) };
+}
+// ── Les propositions : une affaire vient à toi ────────────────────────────
+// Elle n'est pas dans un menu. Elle arrive quand elle a un sens, et elle part.
+function ageFisco(gs) { return yearsElapsed(gs.currentDate, FISCO_BIRTHDATE); }
+function affaireJouable(gs, a) {
     if (!gs || !a)
         return "inconnue";
-    if (estDisciple(gs))
+    // Le baptême ferme ces portes — sauf celles où c'est le passé qui revient
+    // te chercher. Ce que tu as fait avant ne se baptise pas.
+    if (estDisciple(gs) && !a.malgreDisciple)
         return "disciple";
-    if ((gs.affairesFaites || []).indexOf(a.id) >= 0)
-        return "faite";
-    if ((gs.affairesRatees || []).indexOf(a.id) >= 0)
-        return "ratee";
+    if ((gs.affairesFaites || []).indexOf(a.id) >= 0) {
+        // Une dette, un vol, une rumeur : ça arrive plus d'une fois dans une vie.
+        const le = (gs.affairesFaitesLe || {})[a.id];
+        if (!a.courante || !le || (gs.currentDate - le) < AFF_REJOUABLE * 86400000)
+            return "faite";
+    }
+    if ((gs.affairesGrillees || []).indexOf(a.id) >= 0)
+        return "grillee";
     if (gs.hospitalise)
         return "hopital";
+    if (gs.inPrison)
+        return "prison";
+    const att = (gs.affairesARefaire || []).find(x => x.id === a.id);
+    if (att && gs.currentDate < att.pasAvant)
+        return "attente";
     const r = a.req || {};
     if (r.apres && (gs.affairesFaites || []).indexOf(r.apres) < 0)
         return "avant";
@@ -2288,24 +3001,119 @@ function affaireBloquee(gs, a) {
         return "addiction";
     if (r.ans && (gs.careerYears || 0) < r.ans)
         return "ans";
+    if (r.age && ageFisco(gs) < r.age)
+        return "age";
     if (r.argent && (gs.money || 0) < r.argent)
         return "argent";
-    if (r.ville && gs.currentCity !== r.ville)
-        return "ville";
-    if ((gs.money || 0) < (a.mise || 0))
-        return "mise";
     return null;
 }
+// À quel point cette affaire colle au moment que tu vis. C'est ce score qui
+// décide de ce qu'on te propose, et pas le hasard seul.
+function adequation(gs, a) {
+    if (affaireJouable(gs, a))
+        return 0;
+    // Les affaires écrites passent devant : ce sont celles qui racontent quelque
+    // chose. Les courantes prennent le relais quand il n'y a plus que ça.
+    let s = a.courante ? 3 : 10;
+    const r = a.req || {};
+    const ans = gs.careerYears || 0;
+    // Une affaire dont la condition d'ancienneté vient juste d'être atteinte est
+    // exactement celle qui a du sens maintenant.
+    if (r.ans) {
+        const d = ans - r.ans;
+        s += d <= 2 ? 22 : d <= 5 ? 14 : d <= 10 ? 6 : 2;
+    }
+    else
+        s += ans <= 4 ? 14 : 6;
+    if (r.ville) {
+        s += gs.currentCity === r.ville ? 26 : -9;
+    }
+    if (r.addiction) {
+        const ad = (gs.addictions || []).find(x => x.id === r.addiction);
+        s += ad ? 12 + (ad.severity || 0) * 5 : 0;
+    }
+    // Une suite s'enchaîne : si tu viens de boucler le précédent, c'est le moment.
+    if (r.apres) {
+        const faites = gs.affairesFaites || [];
+        const i = faites.lastIndexOf(r.apres);
+        s += i < 0 ? 0 : i === faites.length - 1 ? 24 : 12;
+    }
+    // Une affaire qui attendait un âge tombe dès qu'il est atteint : c'est tout
+    // l'intérêt d'une chose qui revient vous chercher.
+    if (r.age) {
+        const d = ageFisco(gs) - r.age;
+        s += d <= 1 ? 60 : d <= 4 ? 34 : 16;
+    }
+    // Une affaire déjà ratée une fois revient avec de l'envie.
+    if ((gs.affairesARefaire || []).some(x => x.id === a.id))
+        s += 18;
+    // Ce que tu peux te permettre.
+    if (a.mise && (gs.money || 0) < a.mise * 4)
+        s -= 6;
+    return Math.max(1, s);
+}
+// Ce qu'on peut te proposer maintenant, le plus adapté devant.
+function candidats(gs) {
+    return AFF_TOUTES.map(a => ({ a, s: adequation(gs, a) })).filter(x => x.s > 0)
+        .sort((x, y) => y.s - x.s);
+}
+// Faut-il te proposer quelque chose aujourd'hui ?
+function doitProposer(gs) {
+    if (!gs || gs.affaire || gs.inPrison || gs.hospitalise)
+        return false;
+    // Un disciple n'a plus d'affaires — mais son passé peut encore frapper.
+    if (estDisciple(gs) && !AFF_TOUTES.some(a => a.malgreDisciple && !affaireJouable(gs, a)))
+        return false;
+    if ((gs.propositions || []).length)
+        return false;
+    const depuis = gs.derniereProposition ? (gs.currentDate - gs.derniereProposition) / 86400000 : 9999;
+    if (depuis < AFF_ENTRE_DEUX)
+        return false;
+    if (depuis >= AFF_GARANTIE)
+        return true; // la garantie : au moins une par an
+    return Math.random() < AFF_CHANCE_JOUR; // sinon, au gré de la vie
+}
+// On tire parmi les mieux adaptées, pondéré : ce n'est jamais mécanique.
+function choisirProposition(gs) {
+    const c = candidats(gs);
+    if (!c.length)
+        return null;
+    const tete = c.slice(0, 6);
+    const tot = tete.reduce((n, x) => n + x.s, 0);
+    let x = Math.random() * tot;
+    for (const e of tete) {
+        x -= e.s;
+        if (x <= 0)
+            return e.a;
+    }
+    return tete[0].a;
+}
+function delaiPreparation() {
+    return AFF_PREP_DELAI[0] + Math.floor(Math.random() * (AFF_PREP_DELAI[1] - AFF_PREP_DELAI[0] + 1));
+}
+function delaiRetour() {
+    return AFF_REPROPOSE[0] + Math.floor(Math.random() * (AFF_REPROPOSE[1] - AFF_REPROPOSE[0] + 1));
+}
+function joursHopital() {
+    return AFF_HOSP_JOURS[0] + Math.floor(Math.random() * (AFF_HOSP_JOURS[1] - AFF_HOSP_JOURS[0] + 1));
+}
+// Pourquoi une affaire n'est pas jouable, en français.
 function affaireRaison(gs, a) {
-    const b = affaireBloquee(gs, a);
+    const b = affaireJouable(gs, a);
     if (!b)
         return null;
     const r = a.req || {};
     switch (b) {
         case "disciple": return "Tu as été baptisé. Ces choses-là sont derrière toi.";
         case "faite": return "Déjà réglée.";
-        case "ratee": return "Tu as laissé passer. Ça ne se rejoue pas.";
+        case "grillee": return "Tu t'es fait prendre. Celle-là ne se rejoue pas.";
         case "hopital": return "Tu es à l'hôpital.";
+        case "prison": return "Tu es en prison.";
+        case "attente": {
+            const at = (gs.affairesARefaire || []).find(x => x.id === a.id);
+            const j = Math.ceil((at.pasAvant - gs.currentDate) / 86400000);
+            return `Tu as laissé passer. On te la representera dans ${j} jour(s).`;
+        }
         case "avant": {
             const p = affaireDef(r.apres);
             return "Il faut d'abord régler « " + (p ? p.t : "autre chose") + " ».";
@@ -2315,48 +3123,10 @@ function affaireRaison(gs, a) {
             return "Ça ne te concerne que si tu es dépendant" + (ad ? " — " + ad.label.toLowerCase() : "") + ".";
         }
         case "ans": return `Pas avant ${r.ans} ans de carrière.`;
+        case "age": return `Ça te rattrapera après tes ${r.age} ans.`;
         case "argent": return `Il faut déjà peser ${fmtMoney(r.argent)}.`;
-        case "ville": {
-            const v = CITIES.find(c => c.id === r.ville);
-            return "Il faut être à " + (v ? v.name : r.ville) + ".";
-        }
-        case "mise": return "Tu n'as pas de quoi engager ça.";
         default: return "Indisponible.";
     }
-}
-// Le risque d'une étape : sa base, plus ce que ton état y ajoute.
-function risqueEtape(gs, e) {
-    if (!e)
-        return 0;
-    let r = e.r || 0;
-    r += Math.max(0, ((gs.stress || 0) - 40) / 100) * 0.30; // à cran, on rate
-    // Les dépendances pèsent, mais elles ne décident pas seules : plafonnées,
-    // sinon un joueur accro n'a plus aucun levier sur quoi que ce soit.
-    const sev = (gs.addictions || []).reduce((s, x) => s + (x.severity || 0), 0);
-    r += Math.min(0.12, sev * 0.012);
-    if ((gs.health || 100) < 45)
-        r += 0.08;
-    const secu = (gs.staff || []).reduce((m, s) => /securit|garde|chauffeur/i.test(String(s.role || "")) ? Math.max(m, s.quality || 0) : m, 0);
-    r -= secu * 0.10; // une équipe sert à ça
-    if (e.ou && gs.currentCity !== e.ou)
-        r += 0.22; // le faire à distance, c'est pire
-    return Math.max(0.03, Math.min(0.86, r));
-}
-// Où en est l'affaire en cours.
-function affaireEnCours(gs) {
-    const en = gs && gs.affaire;
-    if (!en)
-        return null;
-    const def = affaireDef(en.id);
-    if (!def)
-        return null;
-    const e = def.etapes[en.etape || 0] || null;
-    return { en, def, etape: e, reste: def.etapes.length - (en.etape || 0),
-        risque: e ? risqueEtape(gs, e) : 0 };
-}
-// Les durées d'hospitalisation, bornées : jamais la carrière coupée en deux.
-function joursHopital() {
-    return AFF_HOSP_JOURS[0] + Math.floor(Math.random() * (AFF_HOSP_JOURS[1] - AFF_HOSP_JOURS[0] + 1));
 }
 // ─── LE TUBE DE L'ÉTÉ, ET LES SONS QUI REPARTENT ────────────────────────────
 // « Bahamas » revenait chaque été dans le top 10 des deux classements, quinze
@@ -17338,14 +18108,26 @@ const TRIAL_TYPES = [
 // Le procès du réseau. Il ne se tire pas au hasard comme les autres : il
 // s'ouvre uniquement quand l'affaire « Quand quelqu'un parle » tourne mal, et
 // c'est le seul dont la peine se compte en années.
-const PROCES_RESEAU = {
-    id: "tr_reseau", title: "Poursuites pour proxénétisme aggravé", emoji: "⛓️",
-    severity: 5, damages: [6000000, 40000000], prison: true,
-    gravite: 5.5, // multiplie la peine : des années, pas des mois
-    boycottSiPerdu: 100, // et une campagne qui ne se dégèle pas tout de suite
-    plancherJours: 1095, // trois ans avant que l'intensité puisse redescendre
-    ctx: "La plainte de la sœur d'une des onze a été transmise au parquet, et le parquet a requalifié les faits.\n\nTon avocat te le dit sans ménagement : les loyers que tu payais, les billets d'avion, le contrat de prestation que tu trouvais malin — tout est au dossier, tout est à ton nom, et rien n'est contestable sur le fond. Ce qui se joue à l'audience, ce n'est pas si tu l'as fait. C'est combien tu prends.\n\nSi tu tombes, ce n'est pas une amende. C'est des années, et un nom que plus aucune marque ne touchera."
-};
+// Le procès arrive après 45 ans, quoi qu'on soit devenu entre-temps. Ce qui
+// change, c'est sur quoi on est jugé : un passé qu'on a arrêté soi-même, ou
+// quelque chose qui n'a jamais cessé.
+function procesReseau(gs) {
+    const repenti = estDisciple(gs);
+    return {
+        id: "tr_reseau", emoji: "⛓️", severity: 5, prison: true,
+        title: repenti ? "Poursuites pour des faits anciens"
+            : "Poursuites pour proxénétisme aggravé",
+        damages: repenti ? [4000000, 22000000] : [9000000, 60000000],
+        // Celui qui n'a jamais arrêté est jugé sur toute la durée. L'autre sur une
+        // période fermée, et le tribunal en tient compte.
+        gravite: repenti ? 3.0 : 7.5,
+        boycottSiPerdu: repenti ? 72 : 100,
+        plancherJours: repenti ? 620 : 1460,
+        ctx: repenti
+            ? "La plainte de la sœur d'une des onze a été transmise au parquet, et le parquet a requalifié les faits.\n\nCe dossier parle de ce que tu faisais avant. Avant le baptême, avant que tu démontes tout, avant que tu passes deux ans à t'expliquer devant un psychiatre. Rien de tout ça n'efface une seule ligne du dossier — mais ton avocat te dit que ça compte, parce que les faits ont une date de fin, et qu'il peut la prouver.\n\nTu seras jugé pour un homme que tu as été. C'est déjà beaucoup."
+            : "La plainte de la sœur d'une des onze a été transmise au parquet, et le parquet a requalifié les faits.\n\nTon avocat te le dit sans ménagement : les loyers, les billets d'avion, le contrat de prestation que tu trouvais malin — tout est au dossier, tout est à ton nom, et rien n'est contestable sur le fond. Et surtout, rien ne s'est jamais arrêté : il n'y a pas de date de fin à produire, parce qu'il n'y en a pas eu.\n\nCe qui se joue à l'audience, ce n'est pas si tu l'as fait. C'est combien tu prends pour vingt ans de ça."
+    };
+}
 const TRIAL_HEARINGS = [
     { n: 1, label: "Audience préliminaire", desc: "Le juge examine la recevabilité. Ton avocat pose les bases de la défense." },
     { n: 2, label: "Instruction", desc: "Les pièces sont versées au dossier. Les experts rendent leurs conclusions." },
@@ -23080,7 +23862,10 @@ const INIT = {
     clashHistory: [], socialFeed: [], lastPostDate: null, activeTrend: null, activeClash: null, viralTrack: null,
     sponsoredCount: 0, lastTrendYear: null, socialCrisis: null, brandOffer: null,
     feedLog: [], eliteDeathDate: null,
-    affaire: null, affairesFaites: [], affairesRatees: [], hospitalise: null,
+    affaire: null, affairesFaites: [], affairesRatees: [], affairesGrillees: [],
+    affairesARefaire: [], propositions: [], derniereProposition: null, tracesAffaires: [],
+    affairesFaitesLe: {},
+    hospitalise: null,
     rlM6: null, detteVue: 0, bienFaits: [], bienVu: 0, marche: null, bonnePart: false, dime: false, falltosVus: [], naelVus: [], marcheActs: {}, marcheJour: null, marcheVu: null, tentations: [], temoignages: [], publicFidele: 0, nael: null, eliteSince: null, membreDepuis: null, grossesseCercle: null, enfantLivre: null, enfantRevu: false, sacrifices: [], warMission: null, warMissionsDone: [], docLeaked: false, eliteInfluence: 0, favorsUsed: [], circleNews: [], evidence: 0, exposure: 0, activeOps: [], pendingCM: null, cmDone: [], activeOp: null, opsDone: [], targetExposure: {}, exposedTargets: [],
     allyState: { falltos: "actif", kanye_west: "actif", candace_owens: "actif", alain_soral: "actif", dieudonne: "actif", ryan_garcia: "actif", justin_bieber: "absent", the_weeknd: "absent" },
     inResistance: false, awardsBanned: false, conspiracist: false, tutorialDone: false, baptismDate: null, faithStart: null, faithStage: 0, faithDone: false, exElite: false,
@@ -23101,6 +23886,7 @@ const INIT = {
     deathAge: null, lastDeathWarning: null, lastCriticalWarning: null,
     deceased: [], lastDeathCheckYear: null,
     casinoBiggestWin: 0, casinoBestMult: 0, casinoTotalLost: 0, wasDeepOverdraft: false,
+    enquete: null, enquetePaliers: [], milieuRang: 45, poidsAffaires: 0, fuites: [],
     storyLapsed: [], squadCheckYear: null, lastTaxYear: null, history: [], staff: [], inflation: 1, pendingRollout: null, activeCrisis: null, lastCrisisYear: null, lastInflYear: null, answeredQuestions: {}, questionsVues: [], mediaYear: null, mediaThisYear: 0, playerGen: 0, extraPlayers: [], clubCollapsed: false, pressMemory: { scandals: 0, integrity: 0, broken: 0, generous: 0, lastDossier: null }, vdlmHistory: [VDLM_2022], lastVdlmYear: null, revelationWon: true, lastHelpTs: null, lastHelpDate: null,
     foh0ThisYear: 0, foh0Year: null, drinksThisYear: 0, drinksYear: null,
     inPrison: false, prisonUntil: null, prisonReason: null,
@@ -23274,7 +24060,7 @@ function capFame(next) {
 // s'en approcher.
 // Affichée dans les paramètres : elle dit d'un coup d'œil si la partie tourne
 // bien sur la dernière version du jeu.
-const VERSION_JEU = "171";
+const VERSION_JEU = "175";
 // Le seuil à partir duquel une fortune commence à se défendre au lieu de croître
 const SEUIL_GRANDE_FORTUNE = 3000000000;
 const TAUX_FROTTEMENT = 0.34; // par an sur la part au-dessus du seuil, et ça s'accélère
@@ -23412,7 +24198,7 @@ function capStreams(next) {
 // Le plafond de streams, le plafond de célébrité, le palier du cercle et la
 // réparation des couples s'appliquent d'eux-mêmes à chaque geste du joueur.
 // Reste une correction rétroactive, qui n'a de sens qu'une seule fois.
-const VERSION_EQUILIBRE = 14;
+const VERSION_EQUILIBRE = 16;
 // Où se trouve réellement un morceau : on cherche dans toute la discographie.
 function projetDuMorceau(titre, disco) {
     if (!titre || !Array.isArray(disco))
@@ -23695,6 +24481,57 @@ function ancienRang(etat) {
     });
     return best;
 }
+// ─── LES AFFAIRES REPARTENT DE ZÉRO ─────────────────────────────────────────
+// Les affaires ne se choisissent plus dans une liste : elles arrivent. Ce qui
+// avait été fait à l'ancienne manière n'a plus de sens, et le joueur a demandé
+// à les refaire. On remet les compteurs à zéro — sauf ce pour quoi il s'est
+// fait prendre, parce que ça ne se rejoue pas.
+// Les parties commencées avant n'ont plus les mêmes gens : on retire ceux qui
+// n'existent pas, sans toucher au reste de l'affaire en cours.
+function nettoyerEquipe(etat) {
+    const en = etat && etat.affaire;
+    if (!en || !(en.equipe || []).length)
+        return etat;
+    const def = affaireDef(en.id);
+    const connus = new Set(equipiersDispo(etat, def).map(e => e.k));
+    const propre = (en.equipe || []).filter(k => connus.has(k));
+    if (propre.length === (en.equipe || []).length)
+        return etat;
+    return { ...etat, affaire: { ...en, equipe: propre } };
+}
+// Walid, Le Vieux, Nordine et Samia n'ont jamais existé : ils ont été
+// remplacés par de vraies personnes du casting. Une partie qui gardait leur
+// nom dans ses fuites ou dans son dossier perd ces lignes-là, et seulement
+// celles-là.
+const AMIS_SUPPRIMES = ["m_cousin", "m_vieux", "m_petit", "m_fille"];
+const NOMS_SUPPRIMES = /Walid|Le Vieux|Nordine|Samia/;
+function oublierInventes(etat) {
+    if (!etat)
+        return etat;
+    const fuites = (etat.fuites || []).filter(f => AMIS_SUPPRIMES.indexOf(f && f.qui) < 0);
+    const enq = etat.enquete && Array.isArray(etat.enquete.vu)
+        ? { ...etat.enquete, vu: etat.enquete.vu.filter(l => !NOMS_SUPPRIMES.test(String(l))) }
+        : etat.enquete;
+    const equipe = etat.affaire && Array.isArray(etat.affaire.equipe)
+        ? etat.affaire.equipe.filter(k => AMIS_SUPPRIMES.indexOf(k) < 0)
+        : null;
+    if (fuites.length === (etat.fuites || []).length && enq === etat.enquete && !equipe)
+        return etat;
+    return { ...etat, fuites, enquete: enq,
+        affaire: equipe ? { ...etat.affaire, equipe } : etat.affaire };
+}
+function rouvrirAffaires(etat) {
+    if (!etat)
+        return etat;
+    const dejaFait = (etat.affairesFaites || []).length || (etat.affairesRatees || []).length;
+    if (!dejaFait && !etat.affaire)
+        return etat;
+    return { ...etat,
+        affairesFaites: [], affairesRatees: [], affairesFaitesLe: {},
+        affairesGrillees: etat.affairesGrillees || [],
+        affairesARefaire: [], propositions: [], affaire: null,
+        derniereProposition: null };
+}
 function reporterCercle(etat) {
     if (!etat || !connaitLeCercle(etat))
         return etat;
@@ -23720,7 +24557,7 @@ function reprendrePartie(next) {
         return next;
     if ((next.majEquilibre || 0) >= VERSION_EQUILIBRE)
         return next;
-    const repris = { ...reporterCercle(next), majEquilibre: VERSION_EQUILIBRE };
+    const repris = { ...oublierInventes(rouvrirAffaires(reporterCercle(next))), majEquilibre: VERSION_EQUILIBRE };
     // Le découvert de sortie a désormais un plancher : celui qui est déjà tombé
     // plus bas en profite, sinon la correction ne servirait qu'aux parties neuves.
     if (repris.exElite && !repris.eliteFallen && typeof repris.money === "number"
@@ -25506,59 +26343,210 @@ function gameReducerInner(state, action) {
                 yeCloned: action.cloneYe ? true : state.yeCloned,
                 evidence: action.dissolve ? 0 : Math.max(0, (state.evidence || 0) - (action.evLoss || 0)) };
         }
-        case "AFF_START": {
+        // Une affaire s'ouvre. Elle ne se refuse pas : ce que tu décides, c'est
+        // comment tu t'y prépares, et le délai est du temps, pas une sortie.
+        case "AFF_OUVRE": {
             const a = affaireDef(action.id);
             if (!a)
                 return state;
-            return { ...state, affaire: { id: a.id, etape: 0, echecs: 0, depuis: state.currentDate },
-                money: state.money - (a.mise || 0) };
+            return { ...state, derniereProposition: state.currentDate,
+                affairesARefaire: (state.affairesARefaire || []).filter(x => x.id !== a.id),
+                affaire: { id: a.id, phase: "prep", prep: [], equipe: [], cash: 0, temps: 0, bruit: 0,
+                    imprevu: null, vus: [], journal: [], pretLe: null,
+                    ouvertLe: state.currentDate,
+                    limiteLe: state.currentDate + action.jours * 86400000 } };
         }
-        case "AFF_OK": {
+        // Un préparatif se prend ou se retire tant qu'on n'est pas parti.
+        case "AFF_PREP": {
+            const en = state.affaire;
+            if (!en || en.phase !== "prep")
+                return state;
+            const dedans = (en.prep || []).indexOf(action.k) >= 0;
+            const prep = dedans ? (en.prep || []).filter(k => k !== action.k) : [...(en.prep || []), action.k];
+            if (!dedans && prep.length > placesPrep(state))
+                return state;
+            return { ...state, affaire: { ...en, prep } };
+        }
+        // Qui vient avec toi. Chacun est une compétence et une bouche.
+        case "AFF_EQUIPE": {
+            const en = state.affaire;
+            if (!en || en.phase !== "prep")
+                return state;
+            const def = affaireDef(en.id);
+            const p = equipiersDispo(state, def).find(e => e.k === action.k);
+            const dedans = (en.equipe || []).indexOf(action.k) >= 0;
+            if (!dedans && (!p || !p.dispo))
+                return state; // il a dit non
+            const equipe = dedans ? (en.equipe || []).filter(k => k !== action.k) : [...(en.equipe || []), action.k];
+            if (!dedans && equipe.length > placesEquipe(state))
+                return state;
+            return { ...state, affaire: { ...en, equipe } };
+        }
+        // Ce qu'on emporte en liquide : ça ne se dépense pas d'avance, ça se sort
+        // sur place, et ce qui reste revient.
+        case "AFF_CASH": {
+            const en = state.affaire;
+            if (!en || en.phase !== "prep")
+                return state;
+            return { ...state, affaire: { ...en, cash: Math.max(0, action.montant || 0) } };
+        }
+        // On engage : la mise et les préparatifs sont payés, et on attend que ce
+        // soit prêt. C'est le seul moment où l'argent sort.
+        case "AFF_LANCE": {
+            const en = state.affaire;
+            if (!en || en.phase !== "prep")
+                return state;
+            const a = affaireDef(en.id);
+            if (!a)
+                return state;
+            // Au terme du délai, on part avec ce qu'on peut payer, pas avec ce qu'on
+            // avait prévu. Les préparatifs qu'on n'a plus les moyens de régler tombent.
+            let prep = [...(en.prep || [])];
+            let equipe = [...(en.equipe || [])];
+            let cash = cashDispo(en);
+            const facture = () => (a.mise || 0) + coutPrep(prep) + coutEquipe(state, equipe) + cash;
+            // Au terme du délai, on part avec ce qu'on peut payer : d'abord le
+            // liquide, puis les gens qui se paient, puis les préparatifs.
+            while (facture() > state.money && cash > 0)
+                cash = 0;
+            while (facture() > state.money && equipe.length)
+                equipe.pop();
+            while (facture() > state.money && prep.length)
+                prep.pop();
+            // Ceux qui hésitaient décident maintenant. On ne les paie pas.
+            const lachent = quiSeDecommande(state, equipe, a).map(e => e.k);
+            if (lachent.length)
+                equipe = equipe.filter(k => lachent.indexOf(k) < 0);
+            const total = facture();
+            const j = action.force ? 0 : joursPrep(prep);
+            return { ...state, money: Math.max(0, state.money - total),
+                affaire: { ...en, prep, equipe, cash, lachent, phase: "run",
+                    pretLe: state.currentDate + j * 86400000, improvise: !!action.force } };
+        }
+        // Le temps s'ouvre sur un imprévu qu'il faut trancher.
+        case "AFF_IMPREVU":
+            if (!state.affaire)
+                return state;
+            return { ...state, affaire: { ...state.affaire, imprevu: action.imprevu,
+                    vus: [...(state.affaire.vus || []), action.imprevu.txt] } };
+        // Ta réaction est jouée : propre, du bruit, ou tout saute.
+        case "AFF_REACTION": {
+            const en = state.affaire;
+            if (!en)
+                return state;
+            const j = [...(en.journal || []), { txt: action.txt, issue: action.issue,
+                    prix: action.prix || null, dit: action.dit || null }];
+            let st = { ...state };
+            // Les billets sortent maintenant, pas plus tard.
+            const cash = Math.max(0, cashDispo(en) - (action.paye || 0));
+            // Ce que l'option coûte à quelqu'un, si tu l'as choisie.
+            if (action.prix) {
+                const r = appliquerPrixHumain(st, action.prix);
+                st = r.etat;
+            }
+            const def = affaireDef(en.id);
+            // Une grande affaire se joue par rendez-vous : le temps suivant est pris
+            // quelques jours plus tard. Une courante se règle dans la nuit.
+            const attendre = action.issue === "grille" ? 0 : delaiEntreTemps(def);
+            if (action.issue === "grille")
+                return { ...st, affaire: { ...en, cash, phase: "grille", imprevu: null, journal: j } };
+            return { ...st, affaire: { ...en, cash, imprevu: null, journal: j,
+                    temps: (en.temps || 0) + 1,
+                    pretLe: attendre ? st.currentDate + attendre * 86400000 : null,
+                    bruit: (en.bruit || 0) + (action.issue === "bruit" ? 1 : 0) } };
+        }
+        // ── Les quatre façons d'en sortir ──────────────────────────────────────
+        // Propre : tu as tout touché et rien ne reste derrière toi.
+        case "AFF_PROPRE": {
             const en = state.affaire;
             if (!en)
                 return state;
             const a = affaireDef(en.id);
             if (!a)
                 return state;
-            const suivante = (en.etape || 0) + 1;
-            if (suivante < a.etapes.length)
-                return { ...state, affaire: { ...en, etape: suivante } };
-            // Dernière étape franchie : l'affaire est réglée.
             const g = a.gain || {};
-            return { ...state, affaire: null,
-                affairesFaites: [...(state.affairesFaites || []), a.id],
-                money: state.money + (g.money || 0),
+            let st = bougerMilieu(state, 3);
+            const fu = tirerFuite(st, en, a);
+            st = fu.etat;
+            // Ce que personne n'a eu à sortir revient dans le coffre.
+            return { ...st, affaire: null,
+                affairesFaites: [...(st.affairesFaites || []), a.id],
+                affairesFaitesLe: { ...(st.affairesFaitesLe || {}), [a.id]: state.currentDate },
+                money: st.money + (g.money || 0) + cashDispo(en),
                 rep: Math.max(1, Math.min(100, state.rep + (g.rep || 0))),
                 health: Math.max(0, Math.min(100, state.health + (g.sante || 0))),
                 stress: Math.max(0, Math.min(100, state.stress + (g.stress || 0))) };
         }
-        case "AFF_KO": {
+        // Sale : tu as eu ce que tu voulais, mais tu as laissé quelque chose.
+        case "AFF_SALE": {
             const en = state.affaire;
             if (!en)
                 return state;
             const a = affaireDef(en.id);
             if (!a)
                 return state;
-            const e = a.etapes[en.etape || 0] || {};
+            const g = a.gain || {};
+            let st = nourrirEnquete(bougerMilieu(state, 1), 2, action.trace || "une trace");
+            const fu = tirerFuite(st, en, a);
+            st = fu.etat;
+            return { ...st, affaire: null,
+                affairesFaites: [...(st.affairesFaites || []), a.id],
+                affairesFaitesLe: { ...(st.affairesFaitesLe || {}), [a.id]: state.currentDate },
+                money: st.money + Math.round((g.money || 0) * 0.55) + cashDispo(en),
+                rep: Math.max(1, Math.min(100, state.rep + (g.rep || 0) - 5)),
+                stress: Math.min(100, state.stress + 14),
+                tracesAffaires: [{ affaire: a.id, titre: a.t, quoi: action.trace,
+                        date: state.currentDate }, ...(state.tracesAffaires || [])].slice(0, 24) };
+        }
+        // Raté sans t'être fait prendre : rien touché, et on te la representera.
+        case "AFF_RATE": {
+            const en = state.affaire;
+            if (!en)
+                return state;
+            const a = affaireDef(en.id);
+            if (!a)
+                return state;
+            return { ...bougerMilieu(state, -4), affaire: null,
+                money: state.money + cashDispo(en),
+                affairesRatees: [...(state.affairesRatees || []), a.id],
+                affairesARefaire: [...(state.affairesARefaire || []).filter(x => x.id !== a.id),
+                    { id: a.id, pasAvant: state.currentDate + (action.retour || 360) * 86400000 }],
+                rep: Math.max(1, state.rep - 2),
+                stress: Math.min(100, state.stress + 16) };
+        }
+        // Chopé : la facture, et celle-là ne se rejoue jamais.
+        case "AFF_CHOPE": {
+            const en = state.affaire;
+            if (!en)
+                return state;
+            const a = affaireDef(en.id);
+            if (!a)
+                return state;
+            const e = a.etapes[Math.min(en.temps || 0, a.etapes.length - 1)] || a.etapes[0];
             const k = e.kof || {};
-            const sante = Math.max(0, Math.min(100, state.health + (k.sante || 0)));
-            const echecs = (en.echecs || 0) + 1;
-            // Les pires ratés envoient à l'hôpital : jamais en prison.
-            const hosp = (sante <= AFF_HOSP_SEUIL || (k.sante || 0) <= -20)
+            const am = 1 - amortiPrep(en.prep);
+            const sante = Math.max(0, Math.min(100, state.health + Math.round((k.sante || 0) * am)));
+            const hosp = (sante <= AFF_HOSP_SEUIL || Math.round((k.sante || 0) * am) <= -20)
                 ? { jusqu: state.currentDate + joursHopital() * 86400000, raison: a.t }
                 : (state.hospitalise || null);
-            const fini = echecs >= AFF_ECHECS_MAX;
-            return { ...state,
-                affaire: fini ? null : { ...en, echecs },
-                affairesRatees: fini ? [...(state.affairesRatees || []), a.id] : (state.affairesRatees || []),
-                money: state.money + (k.money || 0),
-                rep: Math.max(1, Math.min(100, state.rep + (k.rep || 0))),
+            let st = nourrirEnquete(bougerMilieu(state, -12), 4, "tu t'es fait prendre sur « " + a.t + " »");
+            const fu = tirerFuite(st, en, a);
+            st = fu.etat;
+            return { ...st, affaire: null,
+                affairesGrillees: [...(st.affairesGrillees || []), a.id],
+                affairesARefaire: (st.affairesARefaire || []).filter(x => x.id !== a.id),
+                money: st.money + Math.round((k.money || 0) * am),
+                rep: Math.max(1, Math.min(100, state.rep + Math.round((k.rep || 0) * am))),
                 health: sante,
                 stress: Math.max(0, Math.min(100, state.stress + (k.stress || 0))),
                 hospitalise: hosp };
         }
-        case "AFF_QUIT":
-            return { ...state, affaire: null };
+        case "ENQ_PALIER":
+            return { ...state, enquetePaliers: [...(state.enquetePaliers || []), action.pts] };
+        case "ENQ_COUT":
+            return { ...state, money: Math.max(0, state.money - (action.money || 0)),
+                rep: Math.max(1, state.rep - (action.rep || 0)),
+                stress: Math.min(100, (state.stress || 0) + 12) };
         case "AFF_SORTIE_HOPITAL":
             return { ...state, hospitalise: null,
                 health: Math.max(0, Math.min(100, state.health + 28)),
@@ -26344,7 +27332,7 @@ function gameReducerInner(state, action) {
             merged.hits = (merged.hits || []).map(h => ({ ...h, title: fixT(h.title) }));
             // Une partie rouverte après coup retrouve Damon au niveau de son époque,
             // et le catalogue complet du garage et de l'agence immobilière.
-            return apaiserCentre(rattraperDamon(assainirNominations(recalerDatesClips(consoliderHistoires(rafraichirCatalogues(merged))))));
+            return apaiserCentre(rattraperDamon(assainirNominations(recalerDatesClips(consoliderHistoires(nettoyerEquipe(rafraichirCatalogues(merged)))))));
         }
         case "RESET": return JSON.parse(JSON.stringify(INIT));
         default: return state;
@@ -28896,6 +29884,129 @@ function FiscoGame() {
             addLog("[SANTÉ] Sortie d'hôpital");
             setCalAlert({ emoji: "🏥", title: "Tu sors de l'hôpital",
                 desc: `Tu es resté immobilisé le temps qu'il fallait, et personne n'a su pourquoi.\n\nLe médecin a été clair : ça aurait pu être beaucoup plus long. Tu reprends avec de la santé en moins et un mois de retard sur tout.` });
+        }
+        // ── CE QUE TU AS LAISSÉ DERRIÈRE TOI ───────────────────────────────────
+        // Le dossier ne dort pas. À chaque palier franchi, quelqu'un se manifeste —
+        // et ce quelqu'un a un nom depuis le premier jour.
+        if (phase === "game" && !ending && !anyOverlayOpen() && gs.enquete && gs.enquete.nom) {
+            const pal = enqueteNiveau(gs);
+            const faits = gs.enquetePaliers || [];
+            if (pal && faits.indexOf(pal.pts) < 0) {
+                dispatch({ type: "ENQ_PALIER", pts: pal.pts });
+                const q = gs.enquete;
+                const dernier = (q.vu || [])[(q.vu || []).length - 1] || "une trace que tu as laissée";
+                addLog(`[DOSSIER] ${q.nom} — ${pal.quoi}`);
+                if (pal.pts >= 10) {
+                    // À ce stade, ça coûte vraiment : des frais, et ton nom dans la presse.
+                    const frais = Math.round(Math.min(gs.money * 0.04, 2500000 + pal.pts * 300000));
+                    dispatch({ type: "ENQ_COUT", money: frais, rep: pal.pts >= 15 ? 10 : 5 });
+                    setAnnonceMajeure({ emoji: q.emoji || "📂", title: pal.txt, majeur: true,
+                        desc: `**${q.nom}** — ${q.quoi}\n\nIl y a maintenant ${q.points} élément(s) dans son dossier. Le dernier en date : ${dernier}.\n\n${pal.pts >= 15
+                            ? "Le dossier part au parquet. Ce qui se passe ensuite ne dépend plus de toi, et tes avocats t'ont déjà dit ce que ça allait coûter."
+                            : "Ils sont venus avec un papier signé, ils ont emporté des disques durs et des classeurs, et ils ont pris leur temps."}\n\n${fmtMoney(frais)} de frais, et ton nom dans la presse.` });
+                }
+                else {
+                    setCalAlert({ emoji: q.emoji || "📂", title: pal.txt,
+                        desc: `**${q.nom}** — ${q.quoi}\n\nCe n'est pas une procédure, pas encore. C'est ${pal.pts >= 6 ? "une convocation polie" : "quelqu'un qui pose des questions autour de toi"}, et il y a ${q.points} élément(s) dans son dossier.\n\nLe dernier en date : ${dernier}.\n\nChaque affaire que tu règles salement, et chaque personne qui parle, ajoute une ligne.` });
+                }
+            }
+        }
+        // ── LES AFFAIRES PERSONNELLES : ça vient à toi, et ça se déroule ───────
+        // Une affaire s'ouvre quand elle a un sens dans ta vie, au moins une par
+        // an jusqu'au bout. Elle ne se refuse pas : le délai qu'on te laisse est
+        // du temps de préparation.
+        if (phase === "game" && !ending && !anyOverlayOpen() && doitProposer(gs)) {
+            const a = choisirProposition(gs);
+            if (a) {
+                const j = delaiPreparation();
+                dispatch({ type: "AFF_OUVRE", id: a.id, jours: j });
+                addLog(`[AFFAIRE] ${a.t} — on te l'apporte`);
+                // On ne te l'annonce pas dans un coin : ça prend tout l'écran.
+                setAffEcran("brief");
+            }
+        }
+        // Le délai de préparation est écoulé : on part avec ce qu'on a.
+        if (phase === "game" && !ending && !anyOverlayOpen() && gs.affaire && gs.affaire.phase === "prep"
+            && gs.affaire.limiteLe && gs.currentDate >= gs.affaire.limiteLe) {
+            const def = affaireDef(gs.affaire.id);
+            dispatch({ type: "AFF_LANCE", force: true });
+            addLog(`[AFFAIRE] ${def ? def.t : ""} — improvisée`);
+            setAffEcran(null);
+            setCalAlert({ emoji: "⏱️", title: "Tu n'as pas eu le temps de te préparer",
+                desc: `Ça se fait aujourd'hui, avec ${(gs.affaire.prep || []).length} préparatif(s).\n\nCe n'est pas comme ça qu'on voulait le faire. Mais personne n'attendait que tu sois prêt.` });
+        }
+        // Un temps s'ouvre : un imprévu à trancher.
+        if (phase === "game" && !ending && !anyOverlayOpen() && gs.affaire && gs.affaire.phase === "run"
+            && !gs.affaire.imprevu && (gs.affaire.temps || 0) < AFF_TEMPS
+            && (!gs.affaire.pretLe || gs.currentDate >= gs.affaire.pretLe)) {
+            const def = affaireDef(gs.affaire.id);
+            const imp = tirerImprevu(def ? def.fil : "tous", gs.affaire.vus);
+            if (imp) {
+                dispatch({ type: "AFF_IMPREVU", imprevu: imp });
+                // Ça se tranche maintenant, à l'écran, avec le temps qui tourne.
+                setAffChrono(AFF_CHRONO);
+                setAffEcran("temps");
+            }
+        }
+        // Les trois temps sont passés : on fait les comptes.
+        if (phase === "game" && !ending && !anyOverlayOpen() && gs.affaire && gs.affaire.phase === "run"
+            && !gs.affaire.imprevu && (gs.affaire.temps || 0) >= AFF_TEMPS) {
+            const def = affaireDef(gs.affaire.id);
+            const bruit = gs.affaire.bruit || 0;
+            if (bruit === 0) {
+                dispatch({ type: "AFF_PROPRE" });
+                addLog(`[AFFAIRE] ${def.t} — réglée, proprement`);
+                toast(`${def.e} ${def.t} — propre`, "#7ce0a4");
+                setConseil({ id: "aff_fin_" + def.id, genre: "c'est réglé", titre: def.t,
+                    texte: `${def.gagne}\n\nPersonne n'a rien vu, rien entendu, rien noté. C'est le genre de soirée dont on ne parle jamais, et c'est pour ça qu'elle a marché.` });
+            }
+            else {
+                // Du bruit : tu as ce que tu voulais, mais tu as laissé quelque chose.
+                const TRACES = ["un vigile qui a retenu un visage", "une facture qui ne correspond à rien",
+                    "un numéro dans le téléphone de quelqu'un", "une caméra que personne n'avait vue",
+                    "un témoin qui n'a pas encore parlé", "une plaque notée sur un carnet"];
+                const trace = TRACES[Math.floor(Math.random() * TRACES.length)];
+                dispatch({ type: "AFF_SALE", trace });
+                addLog(`[AFFAIRE] ${def.t} — réglée, salement`);
+                toast(`${def.e} ${def.t} — sale`, "#e8963c");
+                setConseil({ id: "aff_sale_" + def.id, genre: "ça passe, de justesse", titre: def.t,
+                    texte: `${def.gagne}\n\nSauf que tu as fait du bruit ${bruit} fois, et qu'il reste **${trace}**. Tu as touché à peine la moitié de ce que ça devait rapporter, et quelque chose traîne derrière toi.` });
+            }
+        }
+        // Tout a sauté pendant un temps : chopé, ou raté sans l'être.
+        if (phase === "game" && !ending && !anyOverlayOpen() && gs.affaire && gs.affaire.phase === "grille") {
+            const def = affaireDef(gs.affaire.id);
+            const en = gs.affaire;
+            // Ce qui décide : ce que tu avais préparé pour justement ce moment-là.
+            const filet = amortiPrep(en.prep);
+            const chope = Math.random() >= (0.30 + filet * 0.75);
+            if (chope) {
+                const e = def.etapes[Math.min(en.temps || 0, def.etapes.length - 1)] || def.etapes[0];
+                const am = 1 - filet;
+                dispatch({ type: "AFF_CHOPE" });
+                addLog(`[AFFAIRE] ${def.t} — tu t'es fait prendre`);
+                toast(`${def.e} ${def.t} — chopé`, "#f0756a");
+                // Une seule affaire du jeu ouvre une procédure pénale.
+                if (def.proces && !gs.activeTrial) {
+                    const T = procesReseau(gs);
+                    dispatch({ type: "START_TRIAL", trial: { ...T, damages: T.damages } });
+                    addLog(`[JUSTICE] ${T.title}`);
+                    setCalAlert({ emoji: "⛓️", title: T.title,
+                        desc: `${T.ctx}\n\nTu as un mois avant la première audience pour constituer ta défense — Vie → Mon procès. ${gs.elite ? "Ton rang dans le cercle pèsera sur le verdict et sur la peine, mais il ne les effacera pas." : "Tu n'as personne au-dessus de toi pour peser sur ce dossier."}` });
+                }
+                else {
+                    setConseil({ id: "aff_chope_" + def.id, genre: "tu t'es fait prendre", titre: def.t,
+                        texte: `${def.perd}\n\n${filet > 0.1 ? `Ce que tu avais prévu pour ce moment-là amortit ${Math.round(filet * 100)}% de la facture. Sans ça, c'était bien pire.` : "Tu n'avais rien prévu pour ce moment-là, et ça se voit sur la facture."}\n\nCelle-là ne se rejoue pas.` });
+                }
+            }
+            else {
+                const retour = delaiRetour();
+                dispatch({ type: "AFF_RATE", retour });
+                addLog(`[AFFAIRE] ${def.t} — ratée, mais personne ne sait`);
+                toast(`${def.e} ${def.t} — raté`, "#e8963c");
+                setConseil({ id: "aff_rate_" + def.id, genre: "ça a raté", titre: def.t,
+                    texte: `Tout a sauté, et tu es rentré chez toi.\n\nPersonne ne t'a vu, personne n'a ton nom, personne ne sait que tu étais là. Tu n'as rien touché, tu as perdu ta mise et tes préparatifs, et c'est tout.\n\n**On te la representera dans ${Math.round(retour / 30)} mois environ.** Tu auras eu le temps d'y réfléchir.` });
+            }
         }
         const derniereAddiction = (gs.addictions || []).reduce((m, a) => Math.max(m, a.since || 0), 0);
         const repitAddiction = gs.currentDate - derniereAddiction >= 80 * 86400000;
@@ -32230,6 +33341,62 @@ function FiscoGame() {
     const [seriesReport, setSeriesReport] = (0, react_1.useState)(null);
     const [tourPick, setTourPick] = (0, react_1.useState)({ name: "", region: null, dates: 10 });
     const [confirmModal, setConfirmModal] = (0, react_1.useState)(null); // {message, onConfirm} | null
+    // L'écran plein de l'affaire, et le décompte quand il faut trancher.
+    const [affEcran, setAffEcran] = (0, react_1.useState)(null);
+    const [affChrono, setAffChrono] = (0, react_1.useState)(null);
+    // Quand quelqu'un parle, on l'apprend une fois — et on n'oublie plus.
+    const fuitesVues = (0, react_1.useRef)(null);
+    (0, react_1.useEffect)(() => {
+        const n = (gs.fuites || []).length;
+        if (fuitesVues.current === null) {
+            fuitesVues.current = n;
+            return;
+        }
+        if (n <= fuitesVues.current) {
+            fuitesVues.current = n;
+            return;
+        }
+        fuitesVues.current = n;
+        const f = (gs.fuites || [])[0];
+        if (!f)
+            return;
+        setCalAlert({ emoji: f.emoji || "🗣️", title: "Quelqu'un a parlé",
+            desc: `**${f.nom}** a raconté « ${f.titre} » à quelqu'un qui n'avait pas à le savoir.\n\nPas à la police, pas encore. À un ami, un soir, pour se rendre intéressant. C'est comme ça que ça commence.\n\nTu l'avais emmené. C'était ton choix.` });
+    }, [gs.fuites]);
+    // ── Le temps qu'on te laisse pour trancher ───────────────────────────────
+    // Il ne tourne que pendant que l'écran est devant toi. À zéro, tu restes
+    // figé : c'est une réaction comme une autre, avec de mauvaises chances.
+    const FIGE = { l: "Tu restes figé", p: [24, 32, 44],
+        ok: "Tu n'as rien fait, et ça s'est arrangé tout seul. Ça n'arrivera pas deux fois.",
+        bruit: "Tu n'as rien fait. Quelqu'un d'autre a décidé à ta place, et ça s'entend.",
+        grille: "Tu n'as rien fait, et c'est précisément ce qu'il ne fallait pas faire." };
+    (0, react_1.useEffect)(() => {
+        const en = gs.affaire;
+        if (affEcran !== "temps" || !en || !en.imprevu) {
+            if (affChrono !== null)
+                setAffChrono(null);
+            return;
+        }
+        if (affChrono === null) {
+            setAffChrono(AFF_CHRONO);
+            return;
+        }
+        if (affChrono <= 0) {
+            const def = affaireDef(en.id);
+            const issue = issueReaction(FIGE, en.prep, tagsEquipe(gs, en.equipe, def));
+            const txt = issue === "ok" ? FIGE.ok : issue === "bruit" ? FIGE.bruit : FIGE.grille;
+            dispatch({ type: "AFF_REACTION", issue, txt });
+            setAffChrono(null);
+            addLog(`[AFFAIRE] ${def ? def.t : ""} — figé`);
+            toast("Tu n'as pas tranché", "#f0756a");
+            setConseil({ id: `aff_fige_${en.id}_${en.temps}`, genre: "tu n'as pas tranché",
+                titre: FIGE.l, texte: txt });
+            setAffEcran(issue === "grille" ? null : "attente");
+            return;
+        }
+        const t = setTimeout(() => setAffChrono(c => (c === null ? null : c - 1)), 1000);
+        return () => clearTimeout(t);
+    }, [affEcran, affChrono, gs.affaire, addLog, toast]);
     const [namingModal, setNamingModal] = (0, react_1.useState)(false);
     const [childNameInput, setChildNameInput] = (0, react_1.useState)("");
     const [childSex, setChildSex] = (0, react_1.useState)("garçon");
@@ -33489,6 +34656,43 @@ function FiscoGame() {
             addLog("[???] Seize ans passent d'un coup");
             setAnnonceMajeure({ emoji: "⏳", title: "Le temps s'arrête, puis repart sans toi", majeur: true,
                 desc: `Tu as récité ces lignes ${(interviewOutlet === null || interviewOutlet === void 0 ? void 0 : interviewOutlet.id) === "tf1jt" ? "au journal de 20h, face à des millions de personnes qui n'ont rien remarqué" : `chez ${(interviewOutlet === null || interviewOutlet === void 0 ? void 0 : interviewOutlet.name) || "eux"}, et personne n'a rien remarqué`}.\n\nQuand tu reposes le micro, seize ans ont passé. Des gens que tu connaissais sont morts, d'autres sont nés, des joueurs que tu avais signés ont raccroché, et les enfants de tes amis donnent aujourd'hui des interviews.\n\nTu as vieilli comme les autres. Ta célébrité aussi.\n\nIl reste sept jours avant les seize ans de l'enfant que tu as signé un matin ordinaire. Tu ne sais pas encore ce qu'on en a fait. Tu le sauras dans une semaine.` });
+            return;
+        }
+        // ── Sixième code secret : une affaire, tout de suite ──
+        // Les affaires viennent d'elles-mêmes, au moins une par an. Ce code ne
+        // change pas ce qu'elles exigent : il fait seulement venir maintenant
+        // celle qui serait venue de toute façon, pour pouvoir la regarder en face.
+        if (kind === "interview"
+            && norm(text).includes(norm("C'est pas moi qui vais vers les problèmes"))
+            && norm(text).includes(norm("Les problèmes savent où j'habite"))) {
+            setFreeTextModal(null);
+            setFreeTextValue("");
+            const ou = (interviewOutlet === null || interviewOutlet === void 0 ? void 0 : interviewOutlet.id) === "tf1jt" ? "au journal de 20h" : `chez ${(interviewOutlet === null || interviewOutlet === void 0 ? void 0 : interviewOutlet.name) || "eux"}`;
+            if (gs.affaire) {
+                const def = affaireDef(gs.affaire.id);
+                setAnnonceMajeure({ emoji: "📂", title: "Les lignes sont reconnues", majeur: true,
+                    desc: `Tu as récité les deux lignes ${ou}, et quelque chose a répondu — mais tu en as déjà une sur les bras.\n\n**${def ? def.e + " " + def.t : "Ton affaire en cours"}** t'attend dans Vie → Tes affaires. On ne t'en apportera pas une deuxième avant que celle-là soit réglée.` });
+                return;
+            }
+            if (gs.inPrison || (gs.hospitalise && gs.currentDate < gs.hospitalise.jusqu)) {
+                setAnnonceMajeure({ emoji: "📂", title: "Les lignes sont reconnues", majeur: true,
+                    desc: `Tu as récité les deux lignes ${ou}, et rien n'est venu.\n\n${gs.inPrison ? "Personne n'apporte ce genre de chose à un homme en détention." : "On ne t'apporte rien tant que tu es sur un lit d'hôpital."}` });
+                return;
+            }
+            const a = choisirProposition(gs);
+            if (!a) {
+                const disciple = estDisciple(gs);
+                setAnnonceMajeure({ emoji: "📂", title: "Les lignes sont reconnues", majeur: true,
+                    desc: `Tu as récité les deux lignes ${ou}, et quelque chose a répondu. Il ne s'est rien passé, et ce n'est pas une erreur.\n\n${disciple
+                        ? "**Tu as été baptisé.** On ne t'apporte plus rien de ce genre — ce code ne rouvrira pas une porte que tu as fermée toi-même. Une seule chose peut encore venir te chercher, et elle viendra toute seule, après tes quarante-cinq ans."
+                        : "Aucune affaire ne colle à ta vie en ce moment : elles dépendent de ta ville, de ton ancienneté, de tes dépendances, de ton âge et de ce que tu as déjà réglé. Avance un peu, ou reviens réciter ces lignes ailleurs."}` });
+                return;
+            }
+            const j = delaiPreparation();
+            dispatch({ type: "AFF_OUVRE", id: a.id, jours: j });
+            addLog(`[???] ${a.t} — apportée avant l'heure`);
+            setAnnonceMajeure({ emoji: "📂", title: "On frappe à ta porte le soir même", majeur: true,
+                desc: `Tu as récité les deux lignes ${ou}, et personne sur le plateau n'a tiqué. Quelqu'un, ailleurs, a noté l'heure.\n\n**${a.e} ${a.t}**\n\n${a.brief}\n\nTu as **${j} jours** pour décider comment tu t'y prends — Vie → Tes affaires. Ça ne se refuse pas : passé ce délai, ça se fait quand même, avec ce que tu auras préparé.` });
             return;
         }
         // ── Cinquième code secret : droit au soir des Grammy ──
@@ -39358,128 +40562,376 @@ function FiscoGame() {
     // Younes est joignable à tout moment. Il regarde la partie telle qu'elle est
     // et dit quoi faire cette semaine — ce n'est pas un menu d'aide, c'est lui.
     // ─── LE PANNEAU DES AFFAIRES PERSONNELLES ─────────────────────────────────
+    // ─── L'ÉCRAN DES AFFAIRES ─────────────────────────────────────────────────
+    // Dans l'onglet Vie, une seule ligne : il n'y a rien à faire ici. L'affaire
+    // elle-même prend tout l'écran, une question à la fois.
     const Affaires = (() => {
-        if (estDisciple(gs))
+        const cours = affaireEnCours(gs);
+        const faites = (gs.affairesFaites || []).length;
+        const grillees = (gs.affairesGrillees || []).length;
+        const mil = milieuRang(gs);
+        const enq = gs.enquete && (gs.enquete.points || 0) > 0 ? gs.enquete : null;
+        const C = { or: "#e8963c", vert: "#7ce0a4", rouge: "#f0756a", gris: "rgba(255,255,255,.42)" };
+        const cadre = { background: "rgba(240,117,106,.055)", border: "1px solid rgba(240,117,106,.22)",
+            borderRadius: 12, padding: 13, marginTop: 8 };
+        if (!cours && estDisciple(gs) && !AFF_TOUTES.some(a => a.malgreDisciple && !affaireJouable(gs, a)))
+            return null;
+        return (react_1.default.createElement("div", { style: cadre },
+            react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 9 } },
+                react_1.default.createElement("span", { style: { fontSize: 9, color: "rgba(240,145,138,.8)", letterSpacing: 2, fontFamily: "'Space Mono',monospace" } }, "TES AFFAIRES"),
+                react_1.default.createElement("span", { style: { fontSize: 8.5, color: C.gris, fontFamily: "'Space Mono',monospace" } },
+                    faites,
+                    " r\u00E9gl\u00E9e(s)",
+                    grillees ? ` · ${grillees} grillée(s)` : "")),
+            cours ? (react_1.default.createElement(react_1.default.Fragment, null,
+                react_1.default.createElement("div", { style: { fontSize: 14, color: C.or, fontWeight: 700, lineHeight: 1.3 } },
+                    cours.def.e,
+                    " ",
+                    cours.def.t),
+                react_1.default.createElement("div", { style: { fontSize: 10.5, color: "rgba(255,255,255,.5)", marginTop: 5, lineHeight: 1.5 } }, cours.en.phase === "prep"
+                    ? (cours.joursRestants > 0
+                        ? `Il te reste ${cours.joursRestants} jour(s) pour décider comment tu t'y prends.`
+                        : "Le délai est écoulé. Ça se fait maintenant.")
+                    : cours.en.imprevu ? "Quelque chose se passe, là, maintenant."
+                        : !cours.prete ? "En place. Ça se jouera quand ce sera prêt."
+                            : `Temps ${Math.min((cours.en.temps || 0) + 1, AFF_TEMPS)} sur ${AFF_TEMPS}.`),
+                react_1.default.createElement("button", { onClick: () => setAffEcran(cours.en.imprevu ? "temps" : cours.en.phase === "prep" ? "brief" : "attente"), style: { width: "100%", marginTop: 11, padding: "13px 0", borderRadius: 10, cursor: "pointer",
+                        background: "linear-gradient(180deg,rgba(232,150,60,.28),rgba(232,150,60,.08))",
+                        border: "1px solid rgba(232,150,60,.55)", color: "#ffd9a8", fontSize: 13, fontWeight: 700,
+                        letterSpacing: 1.5, fontFamily: "'Space Mono',monospace" } }, cours.en.imprevu ? "TRANCHER MAINTENANT" : cours.en.phase === "prep" ? "T'Y PRÉPARER" : "VOIR OÙ ÇA EN EST"))) : (react_1.default.createElement("div", { style: { fontSize: 11, color: "rgba(255,255,255,.55)", lineHeight: 1.55 } }, estDisciple(gs)
+                ? "Tu as été baptisé. On ne t'apporte plus rien — mais ce que tu as fait avant peut encore venir te chercher."
+                : "On ne choisit pas ces affaires : on te les apporte, au moment où elles ont un sens. Au moins une par an, jusqu'au bout.")),
+            react_1.default.createElement("div", { style: { display: "flex", gap: 7, marginTop: 11, flexWrap: "wrap" } },
+                react_1.default.createElement("div", { style: { flex: "1 1 46%", padding: "8px 9px", background: "rgba(0,0,0,.22)", borderRadius: 8 } },
+                    react_1.default.createElement("div", { style: { fontSize: 8, color: C.gris, letterSpacing: 1.3, fontFamily: "'Space Mono',monospace" } }, "DANS LE MILIEU"),
+                    react_1.default.createElement("div", { style: { fontSize: 10.5, color: mil.c, marginTop: 3, lineHeight: 1.35 } }, mil.l)),
+                react_1.default.createElement("div", { style: { flex: "1 1 46%", padding: "8px 9px", background: "rgba(0,0,0,.22)", borderRadius: 8 } },
+                    react_1.default.createElement("div", { style: { fontSize: 8, color: C.gris, letterSpacing: 1.3, fontFamily: "'Space Mono',monospace" } }, "LE DOSSIER"),
+                    react_1.default.createElement("div", { style: { fontSize: 10.5, color: enq ? C.rouge : C.gris, marginTop: 3, lineHeight: 1.35 } }, enq ? `${enq.nom} — ${enq.points} élément(s)` : "personne ne regarde")))));
+    })();
+    // ─── L'AFFAIRE, PLEIN ÉCRAN ───────────────────────────────────────────────
+    // Une question à la fois, en grand. Jamais une liste de quinze boutons.
+    const AffaireOv = (() => {
+        if (!affEcran)
             return null;
         const cours = affaireEnCours(gs);
-        const dispo = AFFAIRES.filter(a => !affaireBloquee(gs, a));
-        const bloquees = AFFAIRES.filter(a => {
-            const b = affaireBloquee(gs, a);
-            return b && b !== "faite" && b !== "ratee" && b !== "disciple" && b !== "hopital" && b !== "avant";
-        });
-        const faites = (gs.affairesFaites || []).length, ratees = (gs.affairesRatees || []).length;
-        if (!cours && !dispo.length && !faites && !ratees && !bloquees.length)
+        if (!cours) {
             return null;
+        }
+        const { en, def, savoir } = cours;
+        const C = { or: "#e8963c", vert: "#7ce0a4", rouge: "#f0756a", bleu: "#8ab4f8",
+            gris: "rgba(255,255,255,.45)", clair: "rgba(255,255,255,.88)" };
         const FILS = { ravito: "Le ravitaillement", poudre: "La poudre", paris: "Paris",
             facade: "Ce qui tourne sous ton nom", seul: "Tes propres coups", nassau: "Nassau",
             reseau: "Ce que tu as monté" };
-        return (react_1.default.createElement("div", { style: { background: "rgba(240,117,106,.055)", border: "1px solid rgba(240,117,106,.22)", borderRadius: 11, padding: 11, marginTop: 8 } },
-            react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 } },
-                react_1.default.createElement("span", { style: { fontSize: 9, color: "rgba(240,145,138,.8)", letterSpacing: 2, fontFamily: "'Space Mono',monospace" } }, "TES AFFAIRES"),
-                react_1.default.createElement("span", { style: { fontSize: 8.5, color: "rgba(255,255,255,.3)", fontFamily: "'Space Mono',monospace" } },
-                    faites,
-                    " r\u00E9gl\u00E9e(s)",
-                    ratees ? ` · ${ratees} perdue(s)` : "")),
-            react_1.default.createElement("div", { style: { fontSize: 9.5, color: "rgba(255,255,255,.34)", lineHeight: 1.4, marginBottom: 9, fontStyle: "italic" } }, "Rien \u00E0 voir avec le cercle. Aucun service rendu, aucune influence \u2014 de l'argent, ton image, et ta sant\u00E9."),
-            gs.hospitalise && (react_1.default.createElement("div", { style: { background: "rgba(255,105,180,.1)", border: "1px solid rgba(255,105,180,.3)", borderRadius: 9, padding: 9, marginBottom: 7 } },
-                react_1.default.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "#ff69b4" } }, "\uD83C\uDFE5 Tu es \u00E0 l'h\u00F4pital"),
-                react_1.default.createElement("div", { style: { fontSize: 9.5, color: "rgba(255,255,255,.5)", marginTop: 3, lineHeight: 1.4 } },
-                    "Suite \u00E0 \u00AB ",
-                    gs.hospitalise.raison,
-                    " \u00BB. Encore ",
-                    Math.max(0, Math.ceil((gs.hospitalise.jusqu - gs.currentDate) / 86400000)),
-                    " jours."))),
-            cours ? (react_1.default.createElement("div", { style: { background: "rgba(240,117,106,.09)", border: "1px solid rgba(240,117,106,.32)", borderRadius: 9, padding: 10 } },
-                react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 7 } },
-                    react_1.default.createElement("span", { style: { fontSize: 12, fontWeight: 700, color: "#f0918a" } },
-                        cours.def.e,
-                        " ",
-                        cours.def.t),
-                    react_1.default.createElement("button", { onClick: () => setConfirmModal({ message: `Abandonner « ${cours.def.t} » ?\n\nTu perds ta mise et l'affaire reste ouverte pour plus tard.`,
-                            onConfirm: () => { dispatch({ type: "AFF_QUIT" }); toast("Affaire abandonnée", "#f0756a"); } }), style: { background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.14)", color: "rgba(255,255,255,.45)", borderRadius: 5, fontSize: 8, padding: "2px 7px", cursor: "pointer", flexShrink: 0 } }, "abandonner")),
-                react_1.default.createElement("div", { style: { fontSize: 8.5, color: "rgba(255,255,255,.34)", marginTop: 3, fontFamily: "'Space Mono',monospace" } },
-                    "\u00E9tape ",
-                    (cours.en.etape || 0) + 1,
-                    "/",
-                    cours.def.etapes.length,
-                    cours.en.echecs ? ` · ${cours.en.echecs} raté(s) sur ${AFF_ECHECS_MAX}` : ""),
-                cours.etape && (react_1.default.createElement(react_1.default.Fragment, null,
-                    react_1.default.createElement("div", { style: { fontSize: 11, color: "rgba(255,255,255,.82)", marginTop: 8, fontWeight: 600 } }, cours.etape.l),
-                    cours.etape.ou && (react_1.default.createElement("div", { style: { fontSize: 9, color: gs.currentCity === cours.etape.ou ? "rgba(124,224,164,.8)" : "rgba(232,150,60,.85)", marginTop: 3, fontFamily: "'Space Mono',monospace" } }, gs.currentCity === cours.etape.ou ? "✓ tu es sur place" : `⚠ ça se passe à ${(CITIES.find(c => c.id === cours.etape.ou) || {}).name || cours.etape.ou} — +22% de risque à distance`)),
-                    react_1.default.createElement("button", { disabled: !!gs.hospitalise, onClick: () => {
-                            const e = cours.etape, risque = cours.risque, def = cours.def;
-                            setConfirmModal({ message: `${e.l}\n\nRisque d'échec : ${Math.round(risque * 100)}%.\n\nSi ça rate : ${[
-                                    (e.kof.money ? fmtMoney(Math.abs(e.kof.money)) + " de perte" : null),
-                                    (e.kof.rep ? Math.abs(e.kof.rep) + " de réputation" : null),
-                                    (e.kof.sante ? Math.abs(e.kof.sante) + " de santé" : null)
-                                ].filter(Boolean).join(" · ") || "des ennuis"}.\n\nDeux ratés et l'affaire est perdue.`,
-                                onConfirm: () => {
-                                    if (Math.random() >= risque) {
-                                        const derniere = (cours.en.etape || 0) + 1 >= def.etapes.length;
-                                        dispatch({ type: "AFF_OK" });
-                                        addLog(`[AFFAIRE] ${def.t} — ${derniere ? "réglée" : "étape franchie"}`);
-                                        if (derniere) {
-                                            toast(`${def.e} ${def.t} — réglée`, "#7ce0a4");
-                                            setConseil({ id: "aff_ok_" + def.id, genre: "c'est réglé", titre: def.t, texte: def.gagne });
-                                        }
-                                        else {
-                                            toast("Étape franchie", "#7ce0a4");
-                                            setConseil({ id: "aff_et_" + def.id + "_" + cours.en.etape, genre: "ça avance", titre: e.l, texte: e.ok });
-                                        }
-                                    }
-                                    else {
-                                        const perdue = (cours.en.echecs || 0) + 1 >= AFF_ECHECS_MAX;
-                                        const hopital = (gs.health + (e.kof.sante || 0)) <= AFF_HOSP_SEUIL || (e.kof.sante || 0) <= -20;
-                                        dispatch({ type: "AFF_KO" });
-                                        // Une seule affaire du jeu ouvre une procédure pénale.
-                                        if (def.proces && !gs.activeTrial) {
-                                            const T = PROCES_RESEAU;
-                                            dispatch({ type: "START_TRIAL", trial: { ...T, damages: T.damages } });
-                                            addLog(`[JUSTICE] ${T.title}`);
-                                            setCalAlert({ emoji: "⛓️", title: "Le parquet a requalifié les faits",
-                                                desc: `${T.ctx}\n\nTu as un mois avant la première audience pour constituer ta défense — Vie → Mon procès. ${gs.elite ? "Ton rang dans le cercle pèsera sur le verdict et sur la peine, mais il ne les effacera pas." : "Tu n'as personne au-dessus de toi pour peser sur ce dossier."}` });
-                                        }
-                                        addLog(`[AFFAIRE] ${def.t} — ${perdue ? "perdue" : "raté"}`);
-                                        toast(perdue ? `${def.e} ${def.t} — perdue` : "Ça a raté", "#f0756a");
-                                        setConseil({ id: "aff_ko_" + def.id + "_" + cours.en.etape, genre: perdue ? "c'est perdu" : "ça a raté",
-                                            titre: e.l, texte: e.ko + (perdue ? "\n\n" + def.perd : "") + (hopital ? "\n\n**Tu te réveilles à l'hôpital.**" : "") });
-                                    }
-                                } });
-                        }, style: { width: "100%", marginTop: 9, padding: "10px 0", borderRadius: 9, cursor: gs.hospitalise ? "not-allowed" : "pointer",
-                            background: "linear-gradient(180deg,rgba(240,117,106,.2),rgba(240,117,106,.07))",
-                            border: "1px solid rgba(240,117,106,.42)", color: "#ffb3ad", fontSize: 11.5, fontWeight: 700,
-                            letterSpacing: 1, fontFamily: "'Space Mono',monospace", opacity: gs.hospitalise ? .4 : 1 } },
-                        "TENTER",
-                        react_1.default.createElement("div", { style: { fontSize: 9, opacity: .8, marginTop: 3, letterSpacing: 0, fontVariantNumeric: "tabular-nums" } },
-                            Math.round(cours.risque * 100),
-                            "% de rater")))))) : (react_1.default.createElement(react_1.default.Fragment, null,
-                dispo.length > 0 && (react_1.default.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 4, maxHeight: 260, overflowY: "auto" } }, dispo.map(a => (react_1.default.createElement("button", { key: a.id, onClick: () => setConfirmModal({ message: `${a.t}\n\n${a.brief}\n\n${a.mise ? `Il faut sortir ${fmtMoney(a.mise)} pour engager.` : "Ça ne coûte rien à engager."}\n\n${a.etapes.length} étape(s), chacune avec son risque.`,
-                        onConfirm: () => { dispatch({ type: "AFF_START", id: a.id }); addLog(`[AFFAIRE] ${a.t} — engagée`); toast(`${a.e} ${a.t}`, "#f0756a"); } }), style: { padding: "9px 10px", background: "rgba(255,255,255,.03)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 8, cursor: "pointer", textAlign: "left" } },
-                    react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 } },
-                        react_1.default.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,.84)" } },
-                            a.e,
-                            " ",
-                            a.t),
-                        react_1.default.createElement("span", { style: { fontSize: 8.5, color: "rgba(255,255,255,.4)", fontFamily: "'Space Mono',monospace", flexShrink: 0 } }, a.mise ? fmtMoney(a.mise) : "gratuit")),
-                    react_1.default.createElement("div", { style: { fontSize: 9, color: "rgba(255,255,255,.4)", marginTop: 3, fontFamily: "'Space Mono',monospace" } },
-                        FILS[a.fil] || a.fil,
-                        " \u00B7 ",
-                        a.etapes.length,
-                        " \u00E9tape(s)",
-                        a.gain && a.gain.money ? ` · jusqu'à ${fmtMoney(a.gain.money)}` : "")))))),
-                !dispo.length && (react_1.default.createElement("div", { style: { fontSize: 10, color: "rgba(255,255,255,.35)", fontStyle: "italic", textAlign: "center", padding: "10px 0" } }, "Rien en ce moment. \u00C7a d\u00E9pend de o\u00F9 tu es, de ce que tu consommes et de ce que tu as d\u00E9j\u00E0 r\u00E9gl\u00E9.")),
-                bloquees.length > 0 && (react_1.default.createElement("div", { style: { marginTop: 8, paddingTop: 7, borderTop: "1px solid rgba(255,255,255,.07)" } },
-                    react_1.default.createElement("div", { style: { fontSize: 8.5, color: "rgba(255,255,255,.28)", letterSpacing: 2, fontFamily: "'Space Mono',monospace", marginBottom: 4 } },
-                        "HORS DE PORT\u00C9E (",
-                        bloquees.length,
-                        ")"),
-                    bloquees.slice(0, 5).map(a => (react_1.default.createElement("div", { key: a.id, style: { fontSize: 9, color: "rgba(255,255,255,.3)", marginBottom: 2, lineHeight: 1.4 } },
-                        "\uD83D\uDD12 ",
-                        a.e,
-                        " ",
-                        a.t,
-                        " \u2014 ",
-                        affaireRaison(gs, a))))))))));
+        const fond = { position: "fixed", inset: 0, zIndex: 340, overflowY: "auto",
+            background: "radial-gradient(120% 90% at 50% 0%,#1a0f14 0%,#06080f 70%)",
+            padding: "26px 20px 34px", display: "flex", flexDirection: "column" };
+        const titre = { fontFamily: "'Bebas Neue',cursive", letterSpacing: 1.5, color: "#ffd9a8" };
+        const sur = { fontSize: 9.5, letterSpacing: 2.4, color: "rgba(240,145,138,.75)",
+            fontFamily: "'Space Mono',monospace", marginBottom: 10 };
+        const suivant = (l, fn, dispo = true) => (react_1.default.createElement("button", { disabled: !dispo, onClick: fn, style: { width: "100%", marginTop: 22, padding: "16px 0", borderRadius: 12,
+                cursor: dispo ? "pointer" : "not-allowed", opacity: dispo ? 1 : .35,
+                background: "linear-gradient(180deg,rgba(232,150,60,.3),rgba(232,150,60,.07))",
+                border: "1px solid rgba(232,150,60,.55)", color: "#ffd9a8",
+                fontFamily: "'Bebas Neue',cursive", fontSize: 19, letterSpacing: 2.5 } }, l));
+        const retour = (l, fn) => (react_1.default.createElement("button", { onClick: fn, style: { width: "100%", marginTop: 10, padding: "11px 0", borderRadius: 10,
+                background: "transparent", border: "1px solid rgba(255,255,255,.14)",
+                color: "rgba(255,255,255,.5)", fontSize: 11, letterSpacing: 1.2, cursor: "pointer",
+                fontFamily: "'Space Mono',monospace" } }, l));
+        // Une carte de choix, aérée : un titre, une phrase, et ce que ça change.
+        const carte = (o) => (react_1.default.createElement("button", { key: o.k, disabled: o.bloque, onClick: o.fn, style: { textAlign: "left", width: "100%", padding: "14px 14px", borderRadius: 12, marginBottom: 9,
+                cursor: o.bloque ? "not-allowed" : "pointer", opacity: o.bloque ? .3 : 1,
+                background: o.on ? "rgba(124,224,164,.1)" : "rgba(255,255,255,.035)",
+                border: o.on ? "1px solid rgba(124,224,164,.42)" : "1px solid rgba(255,255,255,.1)" } },
+            react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 10, alignItems: "baseline" } },
+                react_1.default.createElement("span", { style: { fontSize: 14.5, fontWeight: 700, color: o.on ? C.vert : C.clair, lineHeight: 1.25 } },
+                    o.on ? "✓ " : "",
+                    o.e,
+                    " ",
+                    o.t),
+                o.prix !== undefined && (react_1.default.createElement("span", { style: { fontSize: 9.5, color: C.gris, fontFamily: "'Space Mono',monospace", flexShrink: 0 } }, o.prix ? fmtMoney(o.prix) : "gratuit"))),
+            o.d && react_1.default.createElement("div", { style: { fontSize: 11.5, color: "rgba(255,255,255,.5)", marginTop: 6, lineHeight: 1.5 } }, o.d),
+            o.notes && (react_1.default.createElement("div", { style: { display: "flex", gap: 10, marginTop: 7, flexWrap: "wrap", fontSize: 9,
+                    fontFamily: "'Space Mono',monospace" } }, o.notes.map((n, i) => react_1.default.createElement("span", { key: i, style: { color: n.c || C.gris } }, n.t))))));
+        // ── Ce que tu sais du risque : un mot, ou un chiffre si tu l'as gagné ──
+        const mot = motRisque(cours.risque);
+        const ligneRisque = (react_1.default.createElement("div", { style: { marginTop: 14, padding: "12px 13px", background: "rgba(0,0,0,.3)", borderRadius: 10 } },
+            react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline" } },
+                react_1.default.createElement("span", { style: { fontSize: 9, color: C.gris, letterSpacing: 1.6, fontFamily: "'Space Mono',monospace" } }, "\u00C0 CHAQUE TEMPS"),
+                react_1.default.createElement("span", { style: { fontSize: savoir.risque ? 20 : 14, fontWeight: 700, color: mot.c,
+                        fontFamily: savoir.risque ? "'Space Mono',monospace" : "'Bebas Neue',cursive",
+                        letterSpacing: savoir.risque ? 0 : 1.2 } }, savoir.risque ? `${Math.round(cours.risque * 100)}%` : mot.m)),
+            !savoir.risque && (react_1.default.createElement("div", { style: { fontSize: 9.5, color: "rgba(255,255,255,.34)", marginTop: 6, lineHeight: 1.45 } }, "Tu n'as pas \u00E9t\u00E9 voir les lieux et personne ne t'a brief\u00E9 : tu y vas au feeling."))));
+        // ── 1. CE QU'ON T'APPORTE ──────────────────────────────────────────────
+        if (affEcran === "brief") {
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: fond },
+                react_1.default.createElement("div", { style: sur }, "ON T'A APPORT\u00C9 QUELQUE CHOSE"),
+                react_1.default.createElement("div", { style: { ...titre, fontSize: 34, lineHeight: 1.05 } },
+                    def.e,
+                    " ",
+                    def.t),
+                react_1.default.createElement("div", { style: { fontSize: 9.5, color: C.gris, marginTop: 7, fontFamily: "'Space Mono',monospace" } },
+                    FILS[def.fil] || def.fil,
+                    cours.rythme === "nuit" ? " · ça se règle dans la nuit" : " · ça se jouera sur plusieurs semaines",
+                    def.proces ? " · une procédure pénale n'est pas exclue" : ""),
+                react_1.default.createElement("div", { style: { fontSize: 14.5, color: C.clair, lineHeight: 1.75, marginTop: 20, whiteSpace: "pre-wrap" } }, def.brief),
+                react_1.default.createElement("div", { style: { fontSize: 11, color: "rgba(240,145,138,.75)", marginTop: 18, lineHeight: 1.55 } }, cours.joursRestants > 0
+                    ? `Tu as ${cours.joursRestants} jour(s). Ça ne se refuse pas : passé ce délai, ça se fait avec ce que tu auras préparé.`
+                    : "Le délai est écoulé. Ça se fait maintenant, avec ce que tu as."),
+                suivant("QUI VIENT AVEC TOI", () => setAffEcran("gens")),
+                retour("plus tard", () => setAffEcran(null))));
+        }
+        // ── 2. LES GENS ────────────────────────────────────────────────────────
+        if (affEcran === "gens") {
+            const pris = en.equipe || [];
+            const dispo = equipiersDispo(gs, def);
+            const fuite = cours.fuite;
+            const { sujet } = sujetAffaire(def);
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: fond },
+                react_1.default.createElement("div", { style: sur }, "QUI EST AU COURANT"),
+                react_1.default.createElement("div", { style: { ...titre, fontSize: 27, lineHeight: 1.1 } }, "Qui vient avec toi ?"),
+                react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.55)", marginTop: 9, lineHeight: 1.6 } },
+                    "Tout le monde ne te suivra pas l\u00E0-dessus.",
+                    " ",
+                    react_1.default.createElement("span", { style: { color: C.bleu, fontFamily: "'Space Mono',monospace", fontSize: 10.5 } },
+                        "sujet : ",
+                        sujet),
+                    " ",
+                    react_1.default.createElement("span", { style: { color: C.gris, fontFamily: "'Space Mono',monospace", fontSize: 10.5 } },
+                        pris.length,
+                        "/",
+                        cours.placesEq)),
+                react_1.default.createElement("div", { style: { marginTop: 18 } }, dispo.map(p => {
+                    const on = pris.indexOf(p.k) >= 0;
+                    const r = p.reponse;
+                    const refuse = p.ami && !p.dispo;
+                    const plein = !on && pris.length >= cours.placesEq;
+                    const sur = p.bav < 22 && p.loy >= 85;
+                    const bav = p.bav >= 50 ? { t: "il parle trop", c: C.rouge }
+                        : p.bav >= 28 ? { t: "il peut parler", c: C.or }
+                            : { t: "il ne dira rien", c: C.vert };
+                    const loy = p.loy >= 90 ? { t: "il ne te lâchera pas", c: C.vert }
+                        : p.loy >= 65 ? { t: "il te suit", c: "rgba(255,255,255,.55)" }
+                            : { t: "il te suit tant que ça l'arrange", c: C.or };
+                    const notes = [{ t: p.tags.join(" · "), c: C.bleu }];
+                    if (refuse)
+                        notes.push({ t: r && r.etat === "loin" ? "il ne te doit rien" : "il refuse", c: C.rouge });
+                    else if (r && r.etat === "peutetre")
+                        notes.push({ t: "pas sûr qu'il vienne", c: C.or });
+                    else if (r && r.etat === "oui")
+                        notes.push({ t: "c'est son terrain", c: C.vert });
+                    if (!refuse) {
+                        if (sur)
+                            notes.push({ t: "sûr", c: C.vert });
+                        else {
+                            notes.push(loy);
+                            notes.push(bav);
+                        }
+                    }
+                    return carte({ k: p.k, e: p.emoji,
+                        t: p.nom, d: refuse && r ? r.dit : p.quoi, on, bloque: plein || refuse,
+                        prix: p.cout ? p.cout : undefined, notes,
+                        fn: () => dispatch({ type: "AFF_EQUIPE", k: p.k }) });
+                })),
+                react_1.default.createElement("div", { style: { padding: "11px 13px", background: "rgba(240,117,106,.09)", borderRadius: 10,
+                        border: "1px solid rgba(240,117,106,.22)" } },
+                    react_1.default.createElement("div", { style: { fontSize: 9, color: C.gris, letterSpacing: 1.5, fontFamily: "'Space Mono',monospace" } }, "RISQUE QUE QUELQU'UN PARLE, UN JOUR"),
+                    react_1.default.createElement("div", { style: { fontSize: 13, color: fuite > 0.3 ? C.rouge : fuite > 0.12 ? C.or : C.vert, marginTop: 5 } }, fuite <= 0 ? "personne d'autre que toi ne sait" :
+                        fuite < 0.12 ? "faible — ce sont des gens sûrs" :
+                            fuite < 0.3 ? "réel — l'un d'eux finira peut-être par en parler" :
+                                "élevé — tu emmènes quelqu'un qui ne sait pas se taire")),
+                suivant("COMMENT TU ENTRES", () => setAffEcran("entree")),
+                retour("revenir au dossier", () => setAffEcran("brief"))));
+        }
+        // ── 3. COMMENT TU ENTRES ───────────────────────────────────────────────
+        if (affEcran === "entree") {
+            const pris = en.prep || [];
+            const liste = prepDispo(def).filter(p => (p.r || 0) > 0 || (p.jours || 0) > 0);
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: fond },
+                react_1.default.createElement("div", { style: sur }, "COMMENT TU T'Y PRENDS"),
+                react_1.default.createElement("div", { style: { ...titre, fontSize: 27, lineHeight: 1.1 } }, "Comment tu entres ?"),
+                react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.55)", marginTop: 9, lineHeight: 1.6 } },
+                    "Ce que tu fais avant d\u00E9cide de ce qui t'arrive pendant.",
+                    " ",
+                    react_1.default.createElement("span", { style: { color: C.gris, fontFamily: "'Space Mono',monospace", fontSize: 10.5 } },
+                        pris.length,
+                        "/",
+                        cours.places)),
+                ligneRisque,
+                react_1.default.createElement("div", { style: { marginTop: 16 } }, liste.map(p => {
+                    const on = pris.indexOf(p.k) >= 0;
+                    const plein = !on && pris.length >= cours.places;
+                    const notes = [];
+                    if (p.r > 0)
+                        notes.push({ t: `−${Math.round(p.r * 100)} de risque`, c: C.vert });
+                    if (p.r < 0)
+                        notes.push({ t: `+${Math.round(-p.r * 100)} de risque`, c: C.rouge });
+                    if (p.jours > 0)
+                        notes.push({ t: `${p.jours} j de mise en place`, c: C.gris });
+                    return carte({ k: p.k, e: p.e, t: p.nom, d: p.dit, on, bloque: plein, prix: p.cout, notes,
+                        fn: () => dispatch({ type: "AFF_PREP", k: p.k }) });
+                })),
+                suivant("TON FILET", () => setAffEcran("filet")),
+                retour("revenir aux gens", () => setAffEcran("gens"))));
+        }
+        // ── 4. TON FILET, ET CE QUE TU EMPORTES ────────────────────────────────
+        if (affEcran === "filet") {
+            const pris = en.prep || [];
+            const liste = prepDispo(def).filter(p => (p.cal || 0) > 0 && !((p.r || 0) > 0));
+            const total = (def.mise || 0) + cours.cout + cours.coutEq + cours.cash;
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: fond },
+                react_1.default.createElement("div", { style: sur }, "SI \u00C7A TOURNE MAL"),
+                react_1.default.createElement("div", { style: { ...titre, fontSize: 27, lineHeight: 1.1 } }, "Ton filet"),
+                react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.55)", marginTop: 9, lineHeight: 1.6 } },
+                    "\u00C7a ne t'emp\u00EAche pas de te planter. \u00C7a d\u00E9cide de ce que \u00E7a co\u00FBte.",
+                    cours.amorti > 0 && react_1.default.createElement("span", { style: { color: C.bleu } },
+                        " \u2212",
+                        Math.round(cours.amorti * 100),
+                        "% de d\u00E9g\u00E2ts")),
+                react_1.default.createElement("div", { style: { marginTop: 16 } }, liste.map(p => {
+                    const on = pris.indexOf(p.k) >= 0;
+                    const plein = !on && pris.length >= cours.places;
+                    return carte({ k: p.k, e: p.e, t: p.nom, d: p.dit, on, bloque: plein, prix: p.cout,
+                        notes: [{ t: `−${Math.round(p.cal * 100)}% de dégâts`, c: C.bleu }],
+                        fn: () => dispatch({ type: "AFF_PREP", k: p.k }) });
+                })),
+                react_1.default.createElement("div", { style: { marginTop: 6, padding: "13px", background: "rgba(0,0,0,.28)", borderRadius: 11 } },
+                    react_1.default.createElement("div", { style: { fontSize: 9, color: C.gris, letterSpacing: 1.5, fontFamily: "'Space Mono',monospace" } }, "DU LIQUIDE SUR TOI"),
+                    react_1.default.createElement("div", { style: { fontSize: 11.5, color: "rgba(255,255,255,.5)", marginTop: 6, lineHeight: 1.5 } }, "Certaines choses ne se r\u00E8glent qu'avec des billets, sur place. Ce que tu ne sors pas revient."),
+                    react_1.default.createElement("div", { style: { display: "flex", gap: 7, marginTop: 10, flexWrap: "wrap" } }, [0, ...AFF_CASH_PAS].map(m => (react_1.default.createElement("button", { key: m, onClick: () => dispatch({ type: "AFF_CASH", montant: m }), disabled: m > gs.money - ((def.mise || 0) + cours.cout + cours.coutEq), style: { flex: "1 1 28%", padding: "10px 0", borderRadius: 9, cursor: "pointer",
+                            opacity: m > gs.money - ((def.mise || 0) + cours.cout + cours.coutEq) ? .3 : 1,
+                            background: cours.cash === m ? "rgba(124,224,164,.12)" : "rgba(255,255,255,.04)",
+                            border: cours.cash === m ? "1px solid rgba(124,224,164,.4)" : "1px solid rgba(255,255,255,.1)",
+                            color: cours.cash === m ? C.vert : "rgba(255,255,255,.65)", fontSize: 11,
+                            fontFamily: "'Space Mono',monospace" } }, m ? fmtMoney(m) : "rien"))))),
+                suivant("JE SUIS PRÊT", () => setAffEcran("pret"), gs.money >= total),
+                retour("revenir à l'entrée", () => setAffEcran("entree"))));
+        }
+        // ── 5. LA DERNIÈRE PAGE AVANT ──────────────────────────────────────────
+        if (affEcran === "pret") {
+            const total = (def.mise || 0) + cours.cout + cours.coutEq + cours.cash;
+            const gens = (en.equipe || []).map(k => equipierPar(gs, k)).filter(Boolean);
+            const lignes = [
+                { l: "Avec toi", v: gens.length ? gens.map(g => g.emoji + " " + g.nom).join(", ") : "personne" },
+                { l: "Préparé", v: (en.prep || []).length ? (en.prep || []).map(k => (prepParCle(k) || {}).nom).join(", ") : "rien" },
+                { l: "En liquide", v: cours.cash ? fmtMoney(cours.cash) : "rien" },
+                { l: "Ça te coûte", v: fmtMoney(total) },
+                { l: "Risque", v: savoir.risque ? `${Math.round(cours.risque * 100)}% à chaque temps` : mot.m },
+                { l: "Si tu te fais prendre", v: cours.amorti > 0 ? `amorti de ${Math.round(cours.amorti * 100)}%` : "plein tarif" },
+            ];
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: fond },
+                react_1.default.createElement("div", { style: sur }, "DERNI\u00C8RE PAGE AVANT"),
+                react_1.default.createElement("div", { style: { ...titre, fontSize: 30, lineHeight: 1.1 } },
+                    def.e,
+                    " ",
+                    def.t),
+                react_1.default.createElement("div", { style: { marginTop: 20 } }, lignes.map((x, i) => (react_1.default.createElement("div", { key: i, style: { display: "flex", justifyContent: "space-between", gap: 12,
+                        padding: "11px 0", borderBottom: "1px solid rgba(255,255,255,.07)" } },
+                    react_1.default.createElement("span", { style: { fontSize: 10, color: C.gris, letterSpacing: 1.3,
+                            fontFamily: "'Space Mono',monospace", flexShrink: 0 } }, x.l.toUpperCase()),
+                    react_1.default.createElement("span", { style: { fontSize: 12.5, color: C.clair, textAlign: "right", lineHeight: 1.4 } }, x.v))))),
+                react_1.default.createElement("div", { style: { fontSize: 12, color: "rgba(240,145,138,.8)", marginTop: 18, lineHeight: 1.6 } },
+                    AFF_TEMPS,
+                    " temps \u00E0 passer. Une fois parti, on ne revient pas."),
+                suivant("ON Y VA", () => {
+                    dispatch({ type: "AFF_LANCE" });
+                    addLog(`[AFFAIRE] ${def.t} — engagée`);
+                    setAffEcran("attente");
+                }),
+                retour("revenir au filet", () => setAffEcran("filet"))));
+        }
+        // ── 6. EN PLACE, ENTRE DEUX TEMPS ──────────────────────────────────────
+        if (affEcran === "attente") {
+            const gens = (en.equipe || []).map(k => equipierPar(gs, k)).filter(Boolean);
+            const jours = en.pretLe ? Math.ceil((en.pretLe - gs.currentDate) / 86400000) : 0;
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: fond },
+                react_1.default.createElement("div", { style: sur }, "EN COURS"),
+                react_1.default.createElement("div", { style: { ...titre, fontSize: 28, lineHeight: 1.1 } },
+                    def.e,
+                    " ",
+                    def.t),
+                react_1.default.createElement("div", { style: { display: "flex", gap: 6, marginTop: 18 } }, Array.from({ length: AFF_TEMPS }).map((_, i) => (react_1.default.createElement("div", { key: i, style: { flex: 1, height: 5, borderRadius: 3,
+                        background: i < (en.temps || 0) ? C.vert : "rgba(255,255,255,.12)" } })))),
+                react_1.default.createElement("div", { style: { fontSize: 14, color: C.clair, marginTop: 20, lineHeight: 1.7 } }, jours > 0
+                    ? `Rendez-vous dans ${jours} jour(s). D'ici là, tu vis ta vie — mais il faudra être là.`
+                    : (en.temps || 0) >= AFF_TEMPS
+                        ? "C'est fini. On fait les comptes."
+                        : "Avance le temps : ça se joue dans les heures qui viennent."),
+                gens.length > 0 && (react_1.default.createElement("div", { style: { fontSize: 11, color: C.gris, marginTop: 16, lineHeight: 1.6 } },
+                    "Avec toi : ",
+                    gens.map(g => g.emoji + " " + g.nom).join(", "))),
+                (en.journal || []).length > 0 && (react_1.default.createElement("div", { style: { marginTop: 20, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,.08)" } }, (en.journal || []).map((j, i) => (react_1.default.createElement("div", { key: i, style: { fontSize: 12, color: "rgba(255,255,255,.5)", marginBottom: 9, lineHeight: 1.55 } },
+                    react_1.default.createElement("span", { style: { color: j.issue === "ok" ? C.vert : j.issue === "bruit" ? C.or : C.rouge } }, j.issue === "ok" ? "✓" : j.issue === "bruit" ? "⚠" : "✕"),
+                    " ",
+                    j.txt,
+                    j.dit && react_1.default.createElement("div", { style: { color: "rgba(240,145,138,.7)", fontSize: 11, marginTop: 3 } }, j.dit)))))),
+                retour("fermer", () => setAffEcran(null))));
+        }
+        // ── 7. UN TEMPS : TRANCHER, ET VITE ────────────────────────────────────
+        if (affEcran === "temps" && en.imprevu) {
+            const imp = en.imprevu;
+            const su = savoir.chances;
+            const reacs = [...imp.reacs];
+            const jouer = (r) => {
+                const issue = issueReaction(r, en.prep, tagsEquipe(gs, en.equipe, def));
+                const txt = issue === "ok" ? r.ok : issue === "bruit" ? r.bruit : r.grille;
+                dispatch({ type: "AFF_REACTION", issue, txt,
+                    prix: r.coute || null, paye: r.prix || 0,
+                    dit: r.coute ? PRIX_HUMAIN[r.coute].l : null });
+                setAffChrono(null);
+                if (issue === "grille") {
+                    addLog(`[AFFAIRE] ${def.t} — tout a sauté`);
+                    toast("Tout a sauté", "#f0756a");
+                }
+                else
+                    toast(issue === "ok" ? "Ça passe" : "Ça fait du bruit", issue === "ok" ? "#7ce0a4" : "#e8963c");
+                setConseil({ id: `aff_imp_${def.id}_${en.temps}`,
+                    genre: issue === "ok" ? "ça passe" : issue === "bruit" ? "ça fait du bruit" : "tout a sauté",
+                    titre: r.l, texte: txt });
+                setAffEcran(issue === "grille" ? null : "attente");
+            };
+            return (react_1.default.createElement("div", { className: "overlay-anim", style: { ...fond, justifyContent: "center",
+                    background: "radial-gradient(120% 90% at 50% 0%,#2a1016 0%,#06080f 70%)" } },
+                react_1.default.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+                    react_1.default.createElement("span", { style: sur },
+                        "TEMPS ",
+                        (en.temps || 0) + 1,
+                        " SUR ",
+                        AFF_TEMPS),
+                    affChrono !== null && (react_1.default.createElement("span", { style: { fontSize: 26, fontWeight: 700, fontFamily: "'Space Mono',monospace",
+                            color: affChrono <= 5 ? C.rouge : affChrono <= 10 ? C.or : "rgba(255,255,255,.65)" } }, affChrono))),
+                react_1.default.createElement("div", { style: { fontSize: 17, color: C.clair, lineHeight: 1.7, marginTop: 6,
+                        padding: "16px 15px", background: "rgba(0,0,0,.3)", borderRadius: 12,
+                        borderLeft: "3px solid rgba(240,117,106,.65)" } }, imp.txt),
+                (en.bruit || 0) > 0 && (react_1.default.createElement("div", { style: { fontSize: 10.5, color: C.rouge, marginTop: 10, fontFamily: "'Space Mono',monospace" } },
+                    "\u26A0 tu as d\u00E9j\u00E0 fait du bruit ",
+                    "•".repeat(en.bruit),
+                    " \u2014 tout est plus tendu")),
+                react_1.default.createElement("div", { style: { marginTop: 18 } }, reacs.map((r, i) => {
+                    const w = peseeReaction(r, en.prep, tagsEquipe(gs, en.equipe, def));
+                    const tot = w.p + w.b + w.g;
+                    const pc = Math.round(w.p / tot * 100);
+                    const m = motChance(pc);
+                    const cher = r.prix && !cashAssez(en, r.prix);
+                    const notes = [];
+                    if (su)
+                        notes.push({ t: `${pc}% ça passe · ${Math.round(w.b / tot * 100)}% du bruit · ${Math.round(w.g / tot * 100)}% ça saute`, c: m.c });
+                    else
+                        notes.push({ t: m.m, c: m.c });
+                    if (w.aide)
+                        notes.push({ t: "✓ ce que tu as prévu sert ici", c: C.vert });
+                    if (r.prix)
+                        notes.push({ t: `${fmtMoney(r.prix)} en liquide`, c: cher ? C.rouge : C.bleu });
+                    if (r.coute)
+                        notes.push({ t: `${PRIX_HUMAIN[r.coute].e} ${PRIX_HUMAIN[r.coute].l}`, c: C.rouge });
+                    return carte({ k: i, e: "", t: r.l, on: false, bloque: !!cher, notes, fn: () => jouer(r) });
+                })),
+                react_1.default.createElement("div", { style: { fontSize: 10.5, color: C.gris, marginTop: 4, lineHeight: 1.5 } }, affChrono !== null
+                    ? "Si tu ne tranches pas, tu restes figé. Rester figé est un choix."
+                    : "Prends le temps qu'il faut.")));
+        }
+        return null;
     })();
     const BtnYounes = (gs.sofFini && !gs.younesParti) ? (react_1.default.createElement("button", { className: "qa-btn", onClick: () => {
             const a = appelerYounes(gs);
@@ -42124,6 +43576,7 @@ function FiscoGame() {
         SanJoseOv,
         ContractsOv,
         ConfirmOv,
+        AffaireOv,
         NamingOv,
         CasinoOv,
         StaffOv,
