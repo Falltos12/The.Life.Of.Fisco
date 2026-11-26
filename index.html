@@ -1562,6 +1562,45 @@ const THERAPY_OPTIONS = [
     { id: "th_retreat", label: "Retraite silencieuse", emoji: "🏔️", cost: 120000, weeks: 4, effect: 30, tag: "Un mois coupé de tout, sans téléphone." },
     { id: "th_clinic", label: "Séjour en clinique", emoji: "🏥", cost: 450000, weeks: 8, effect: 52, tag: "Prise en charge complète. Ta carrière s'arrête." },
 ];
+// ── ÉTUDIER LA BIBLE AVEC FALLTOS ─────────────────────────────────────────
+// Il propose une fois par an, mais seulement deux fois dans une vie : après
+// ça, c'est à toi d'aller le chercher. Et il ne dira oui que s'il voit du
+// changement — pas des promesses.
+const ETUDES_SPONTANEES = 2; // au-delà, il ne vient plus de lui-même
+const ETUDE_ADDICTIONS_MAX = 4; // il veut voir le fruit, pas l'intention
+const ETUDE_REPRISE = 0.55; // il sait où tu en étais : ça va plus vite
+function etudesFaites(gs) { return (gs && gs.etudesFalltos) || 0; }
+function falltosLa(gs) {
+    if (!gs)
+        return false;
+    if (gs.falltosSacrificed)
+        return false;
+    if ((gs.deceased || []).indexOf("falltos") >= 0)
+        return false;
+    if ((gs.erased || []).indexOf("falltos") >= 0)
+        return false;
+    return true;
+}
+// Est-ce qu'on peut aller lui demander, et sinon pourquoi.
+function peutDemanderEtude(gs) {
+    if (!falltosLa(gs))
+        return { ok: false, quoi: "absent" };
+    if (gs.faithDone)
+        return { ok: false, quoi: "fini" };
+    if (gs.faithStart)
+        return { ok: false, quoi: "encours" };
+    if (gs.inPrison)
+        return { ok: false, quoi: "prison" };
+    // On ne va pas le chercher avant qu'il soit venu : c'est lui qui ouvre cette
+    // porte, une première fois, et ensuite elle reste ouverte.
+    if (!gs.lastFalltosOffer && etudesFaites(gs) === 0)
+        return { ok: false, quoi: "jamais" };
+    const n = (gs.addictions || []).length;
+    if (n >= ETUDE_ADDICTIONS_MAX)
+        return { ok: false, quoi: "addictions", n };
+    return { ok: true, n, reprise: etudesFaites(gs) > 0 };
+}
+function vitesseFoi(gs) { return (gs && gs.faithVitesse) || 1; }
 const ADDICTIONS = [
     { id: "ad_alcohol", label: "Alcool", emoji: "🥃", trigger: "party", desc: "Les soirées s'enchaînent, les verres aussi." },
     { id: "ad_pills", label: "Somnifères", emoji: "💊", trigger: "sleep", desc: "Tu ne dors plus sans aide depuis des mois." },
@@ -2625,6 +2664,8 @@ function sujetAffaire(def) {
 // Ses amis. Aucun n'est inventé : ce sont ceux avec qui il traîne déjà dans le
 // jeu. Chacun est bon à quelque chose, refuse certaines choses, et il faut
 // qu'il te doive assez pour se déplacer.
+const EQ_SEUIL_AMI = 70; // en dessous, on ne demande pas ce genre de service
+const EQ_PAR_AFFAIRE = 5; // on t'en propose cinq, pas tout ton répertoire
 const AMIS_TERRAIN = [
     { k: "younes_berkani", nom: "Younes Berkani", emoji: "💼", sof: true,
         tags: ["plan", "parole", "presse"], sujets: ["carriere", "business", "presse", "argent", "proche"],
@@ -2633,37 +2674,37 @@ const AMIS_TERRAIN = [
         non: "Il te l'a dit en face : pas ça. Il préfère partir que t'aider là-dessus." },
     { k: "falltos", nom: "Falltos", emoji: "✝️",
         tags: ["parole", "calme", "propre"], sujets: ["carriere", "business", "presse", "proche", "asso"],
-        refus: ["coke", "weed", "femmes", "vol", "chantage"], legalMin: 2, seuil: 55, loy: 94, bav: 6, cout: 0,
+        refus: ["coke", "weed", "femmes", "vol", "chantage"], legalMin: 2, seuil: EQ_SEUIL_AMI, loy: 94, bav: 6, cout: 0,
         quoi: "Il vient si ça reste à peu près propre. Il ne ment pas, même pour toi.",
         non: "Il t'écoute jusqu'au bout, puis il dit non. Ce genre de chose, il n'y touche plus." },
     { k: "drake", nom: "Drake", emoji: "🦉",
         tags: ["plan", "presse", "liquide"], sujets: ["argent", "business", "presse", "carriere"],
-        refus: ["coke", "femmes"], seuil: 60, loy: 72, bav: 22, cout: 0,
+        refus: ["coke", "femmes"], seuil: EQ_SEUIL_AMI, loy: 72, bav: 22, cout: 0,
         quoi: "Il connaît les gens qui signent les chèques et ceux qui les encaissent.",
         non: "Il a un empire à protéger. Il te souhaite bonne chance, et c'est tout." },
     { k: "Theweeknd", nom: "The Weeknd", emoji: "🌙", alias: ["the_weeknd"],
         tags: ["interieur", "discret", "nuit"], sujets: ["coke", "local", "carriere"],
-        refus: ["presse", "femmes"], seuil: 60, loy: 78, bav: 18, cout: 0,
+        refus: ["presse", "femmes"], seuil: EQ_SEUIL_AMI, loy: 78, bav: 18, cout: 0,
         quoi: "Il connaît ces nuits-là mieux que toi, et il n'a peur de rien à trois heures du matin.",
         non: "Il n'est pas d'humeur, et il ne t'expliquera pas pourquoi." },
     { k: "travis_scott", nom: "Travis Scott", emoji: "🌵",
         tags: ["interieur", "discret"], sujets: ["weed", "local", "carriere"],
-        refus: ["coke", "femmes"], seuil: 55, loy: 70, bav: 30, cout: 0,
+        refus: ["coke", "femmes"], seuil: EQ_SEUIL_AMI, loy: 70, bav: 30, cout: 0,
         quoi: "Il connaît du monde partout, et il arrive toujours avec trois personnes de plus.",
         non: "Il ne touche pas à ça, et il te dit de ne pas y toucher non plus." },
     { k: "jack_grealish", nom: "Jack Grealish", emoji: "🍺",
         tags: ["force", "sortie"], sujets: ["local", "securite", "vol", "proche"],
-        refus: ["coke", "femmes", "argent"], seuil: 55, loy: 74, bav: 38, cout: 0,
+        refus: ["coke", "femmes", "argent"], seuil: EQ_SEUIL_AMI, loy: 74, bav: 38, cout: 0,
         quoi: "Il n'a peur de personne et il ne réfléchit pas longtemps. C'est l'avantage et le problème.",
         non: "Il a un club, un contrat et un agent qui lit ses messages. Pas celle-là." },
     { k: "jul", nom: "Jul", emoji: "👽",
         tags: ["discret", "calme"], sujets: ["local", "proche", "carriere", "presse"],
-        refus: ["femmes", "coke"], seuil: 60, loy: 88, bav: 8, cout: 0,
+        refus: ["femmes", "coke"], seuil: EQ_SEUIL_AMI, loy: 88, bav: 8, cout: 0,
         quoi: "Il ne pose pas de questions et il ne raconte rien à personne. Jamais.",
         non: "Il reste en dehors de ça. Il te le dit gentiment, mais il ne bougera pas." },
     { k: "r_don_toliver", nom: "Don Toliver", emoji: "📻",
         tags: ["nuit", "interieur"], sujets: ["weed", "local"],
-        refus: ["argent", "presse", "femmes"], seuil: 55, loy: 66, bav: 34, cout: 0,
+        refus: ["argent", "presse", "femmes"], seuil: EQ_SEUIL_AMI, loy: 66, bav: 34, cout: 0,
         quoi: "Il est de toutes les nuits et il sait à qui parler dans n'importe quelle ville.",
         non: "Il ne se sent pas concerné, et il ne va pas faire semblant." },
 ];
@@ -2697,13 +2738,142 @@ function reponseAmi(gs, a, def) {
     return { etat: "peutetre", chance: ch,
         dit: `Ce n'est pas son monde. Il viendra peut-être, ou il se décommandera la veille.` };
 }
+// Ceux dont on connaît le terrain sont décrits un par un, au-dessus. Pour tous
+// les autres amis, c'est leur métier qui dit ce qu'ils savent faire et ce
+// qu'ils refuseront de faire : un sportif a un club et un contrat, un homme
+// d'affaires a un conseil d'administration.
+const EQ_PAR_METIER = {
+    music: { tags: ["nuit", "interieur"], sujets: ["carriere", "local", "presse"],
+        refus: ["femmes", "vol"],
+        quoi: "Il fait le même métier que toi. Il sait exactement ce que tu risques.",
+        non: "Il a un projet qui sort et une image à tenir. Pas celle-là." },
+    sport: { tags: ["force", "sortie"], sujets: ["local", "securite", "proche"],
+        refus: ["coke", "weed", "femmes", "argent"],
+        quoi: "Il est en forme, il n'a peur de personne, et il connaît la nuit.",
+        non: "Il a un club, un contrat et un agent qui lit ses messages." },
+    cinema: { tags: ["parole", "calme"], sujets: ["presse", "carriere", "proche"],
+        refus: ["coke", "weed", "femmes", "vol"],
+        quoi: "Il sait tenir une pièce et parler à n'importe qui sans trembler.",
+        non: "Il tourne dans six mois et son assureur lit les journaux." },
+    media: { tags: ["presse", "plan"], sujets: ["presse", "carriere", "chantage"],
+        refus: ["coke", "femmes"],
+        quoi: "Il sait ce qui va sortir avant que ça sorte.",
+        non: "Il vit de sa réputation. Il ne la mettra pas là-dedans." },
+    business: { tags: ["plan", "liquide", "propre"], sujets: ["argent", "business", "fisc"],
+        refus: ["coke", "weed", "femmes", "vol"],
+        quoi: "Il lit un montage financier comme toi tu lis une prod.",
+        non: "Il a des associés, des auditeurs et un conseil. La réponse est non." },
+    mode: { tags: ["presse", "discret"], sujets: ["presse", "business", "local"],
+        refus: ["coke", "weed", "femmes", "vol"],
+        quoi: "Il connaît tout le monde dans les bonnes pièces, et personne ne le remarque.",
+        non: "Ce n'est pas son monde, et il te le dit sans détour." },
+    politique: { tags: ["plan", "parole"], sujets: ["fisc", "business", "presse"],
+        refus: ["coke", "weed", "femmes", "vol", "chantage"],
+        quoi: "Il sait quel bureau décide vraiment, et qui y répond au téléphone.",
+        non: "Il est trop exposé pour ça, et il ne fera pas semblant du contraire." },
+    religion: { tags: ["parole", "calme"], sujets: ["proche", "asso"],
+        refus: ["coke", "weed", "femmes", "vol", "chantage", "argent"],
+        quoi: "Il ne juge pas, il écoute, et sa parole vaut quelque chose.",
+        non: "Il te dit non, et il te dit pourquoi." },
+};
+// Tout le monde n'est pas mort de la même façon : une des deux fins supprime la
+// relation, l'autre non. Un seul endroit décide donc qui n'est plus là.
+// Le même personnage peut être rangé sous deux clés : celle du casting et son
+// identifiant. Un mort doit disparaître quelle que soit la forme employée —
+// c'est l'écart qui avait laissé passer The Weeknd.
+function memesCles(id) {
+    const l = [id];
+    const a = AMIS_TERRAIN.find(x => x.k === id || (x.alias || []).indexOf(id) >= 0);
+    if (a) {
+        l.push(a.k);
+        (a.alias || []).forEach(x => l.push(x));
+    }
+    const c = CHARS_BY_ID[id] || CHARS[id];
+    if (c) {
+        l.push(c.id);
+        Object.keys(CHARS).forEach(k => { if (CHARS[k] === c)
+            l.push(k); });
+    }
+    return [...new Set(l.filter(Boolean))];
+}
+function estParti(gs, id) {
+    if (!id)
+        return true;
+    const cles = memesCles(id);
+    const morts = new Set([...(gs.deceased || []), ...(gs.erased || [])]);
+    if (cles.some(k => morts.has(k)))
+        return true;
+    // Attention : allyState dit qui marche avec le centre anti-élite, pas qui est
+    // vivant. On ne s'en sert que pour une mort déclarée.
+    const st = gs.allyState || {};
+    if (cles.some(k => st[k] === "mort"))
+        return true;
+    const rel = gs.relations || {};
+    if (cles.some(k => rel[k] && (rel[k].status === "mort" || rel[k].status === "décédé")))
+        return true;
+    return false;
+}
+// La fiche de n'importe quel ami : celle qu'on a écrite s'il en a une, sinon
+// celle de son métier.
+function amiDef(gs, id) {
+    const t = AMIS_TERRAIN.find(a => a.k === id || (a.alias || []).indexOf(id) >= 0);
+    if (t)
+        return t;
+    const c = CHARS_BY_ID[id] || CHARS[id];
+    if (!c)
+        return null;
+    const g = EQ_PAR_METIER[c.cat] || EQ_PAR_METIER.music;
+    const sc = ((gs.relations || {})[id] || {}).score || 0;
+    return { k: id, nom: c.name, emoji: c.emoji || "👤", tags: g.tags, sujets: g.sujets,
+        refus: g.refus, seuil: EQ_SEUIL_AMI, cout: 0,
+        loy: Math.max(58, Math.min(94, Math.round(40 + sc * 0.55))),
+        bav: Math.max(10, Math.min(52, Math.round(86 - sc * 0.7))),
+        quoi: g.quoi, non: g.non };
+}
+// Un tirage stable : la même affaire te propose toujours les mêmes personnes,
+// mais deux affaires ne te proposent pas les mêmes.
+function melange(a, b) {
+    let h = 2166136261;
+    const t = String(a) + "|" + String(b);
+    for (let i = 0; i < t.length; i++) {
+        h ^= t.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 1000) / 1000;
+}
+// Qui, dans cette partie, est assez proche pour qu'on lui demande ça.
+function amisPossibles(gs) {
+    const out = [];
+    const vus = new Set();
+    const ajoute = id => {
+        if (!id || vus.has(id) || estParti(gs, id))
+            return;
+        const sc = ((gs.relations || {})[id] || {}).score || 0;
+        if (sc < EQ_SEUIL_AMI)
+            return;
+        const d = amiDef(gs, id);
+        if (!d)
+            return;
+        vus.add(id);
+        out.push(d);
+    };
+    // Younes n'est pas un ami parmi d'autres : c'est son agent, et il vient même
+    // quand il désapprouve. Tant qu'il n'est pas parti.
+    if (!gs.younesParti && !estParti(gs, "younes_berkani"))
+        out.push(AMIS_TERRAIN.find(a => a.sof)) && vus.add("younes_berkani");
+    Object.keys(gs.relations || {}).forEach(ajoute);
+    return out.filter(Boolean);
+}
 function equipiersDispo(gs, def) {
     const out = [];
-    // D'abord ses amis : ceux qui ont un sens pour ce qu'on va faire.
-    AMIS_TERRAIN.forEach(a => {
-        const r = reponseAmi(gs, a, def);
-        if (r.etat === "parti")
-            return;
+    // Ses amis proches, vivants, et seulement ceux qui ont un sens ici : cinq au
+    // plus, tirés de façon stable pour cette affaire-là.
+    const amis = amisPossibles(gs).map(a => ({ a, r: reponseAmi(gs, a, def) }))
+        .filter(x => x.r.etat !== "parti");
+    const note = x => (x.a.sof ? 3 : 0) + (x.r.etat === "oui" ? 2 : x.r.etat === "peutetre" ? 1 : 0)
+        + melange(def ? def.id : "x", x.a.k);
+    amis.sort((p, q) => note(q) - note(p));
+    amis.slice(0, EQ_PAR_AFFAIRE).forEach(({ a, r }) => {
         out.push({ k: a.k, nom: a.nom, emoji: a.emoji, tags: a.tags, loy: a.loy, bav: a.bav,
             cout: a.cout || 0, quoi: a.quoi, ami: true, reponse: r,
             dispo: r.etat === "oui" || r.etat === "peutetre" });
@@ -2722,23 +2892,28 @@ function equipiersDispo(gs, def) {
             tags: rl.tags, loy: Math.round(45 + q * 45), bav: Math.round(34 - q * 18),
             cout: Math.round((x.salary || 20000) * 1.5), quoi: rl.quoi, dispo: true });
     });
-    // Jamais deux personnes qui servent à la même chose : on garde les cinq
-    // premières utiles, pour qu'un écran reste un écran.
+    // Jamais deux personnes qui servent à la même chose : pour qu'un écran reste
+    // un écran.
     const vus = new Set(out.flatMap(e => e.dispo ? e.tags : []));
     staff.filter(e => {
         const neuf = e.tags.some(t => !vus.has(t));
         e.tags.forEach(t => vus.add(t));
         return neuf;
-    }).slice(0, 5).forEach(e => out.push(e));
+    }).slice(0, 4).forEach(e => out.push(e));
     return out;
 }
 function equipierPar(gs, k, def) {
     const l = equipiersDispo(gs, def).find(e => e.k === k);
     if (l)
         return l;
-    const a = AMIS_TERRAIN.find(x => x.k === k);
-    return a ? { k: a.k, nom: a.nom, emoji: a.emoji, tags: a.tags, loy: a.loy, bav: a.bav, cout: a.cout || 0,
-        quoi: a.quoi, ami: true, dispo: false } : null;
+    // Quelqu'un qu'on a emmené et que le tirage ne propose plus : on sait encore
+    // qui c'était, et surtout ce qu'il avait répondu.
+    const a = amiDef(gs, k);
+    if (!a)
+        return null;
+    const r = reponseAmi(gs, a, def);
+    return { k: a.k, nom: a.nom, emoji: a.emoji, tags: a.tags, loy: a.loy, bav: a.bav, cout: a.cout || 0,
+        quoi: a.quoi, ami: true, dispo: false, reponse: r };
 }
 function placesEquipe(gs) {
     let n = AFF_PLACES_EQUIPE;
@@ -21287,6 +21462,8 @@ const DAMON_GRAMMY = {
 function damonNomme(gs, annee, cat) {
     if (niveauDamonPour(annee) < PERCEE_STAR)
         return null; // avant d'être une star, il n'y est pas
+    if (nomsDisparus(gs).has("damon"))
+        return null; // et plus rien après sa mort
     const a = DAMON_GRAMMY[annee];
     return (a && a[cat]) ? a[cat] : null;
 }
@@ -21406,6 +21583,45 @@ function starsMondialesCercle(gs, cat) {
         return true;
     }).map(s => s.name);
 }
+// Les viviers et les palmarès écrits manipulent des noms, pas des
+// identifiants : on traduit donc une fois les décès de la partie en noms, pour
+// que personne ne soit nommé après sa mort.
+function nomsDisparus(gs) {
+    const ids = [...((gs && gs.deceased) || []), ...((gs && gs.erased) || [])];
+    if (!ids.length)
+        return new Set();
+    // Un identifiant doit retrouver son nom où qu'il vive : le casting d'origine,
+    // les gens arrivés en cours de partie, les stars nées pendant la partie, les
+    // enfants du casting, les artistes du label. Un artiste né en jeu s'appelle
+    // « Ace Reed » et porte l'identifiant « ft_25 » : sans cette table, il
+    // resterait nommé après sa mort.
+    const nes = {};
+    const ajoute = l => ((l || []).forEach(x => { if (x && x.id && x.name)
+        nes[x.id] = x.name; }));
+    ajoute(gs && gs.starsCercle);
+    ajoute(gs && gs.starsScene);
+    ajoute(gs && gs.npcKids);
+    ajoute(gs && gs.unuhuRoster);
+    ajoute(gs && gs.talentsNes);
+    const out = new Set();
+    ids.forEach(id => {
+        const c = (typeof charAny === "function" ? charAny(id) : null) || CHARS_BY_ID[id] || CHARS[id];
+        const nom = (c && c.name) || nes[id];
+        if (nom)
+            out.add(String(nom).toLowerCase());
+        // Dernier recours : l'identifiant lui-même, au cas où un nom aurait été
+        // enregistré tel quel.
+        if (typeof id === "string")
+            out.add(id.replace(/_/g, " ").toLowerCase());
+    });
+    return out;
+}
+// Un nom peut être un duo (« A & B ») : il tombe si l'un des deux n'est plus là.
+function nomEncoreLa(morts, nom) {
+    if (!morts.size || !nom)
+        return true;
+    return !String(nom).split(/\s*&\s*/).some(x => morts.has(x.trim().toLowerCase()));
+}
 function vivierDe(cat, gs) {
     const sup = starsMondialesCercle(gs, cat);
     const base = (() => {
@@ -21421,7 +21637,10 @@ function vivierDe(cat, gs) {
             return GRAMMY_VIVIERS.rap.concat(GRAMMY_VIVIERS.rnb);
         return GRAMMY_VIVIERS.grand;
     })();
-    return sup.length ? base.concat(sup) : base;
+    const tout = sup.length ? base.concat(sup) : base;
+    // Personne n'est nommé après sa mort.
+    const morts = nomsDisparus(gs);
+    return morts.size ? tout.filter(n => nomEncoreLa(morts, n)) : tout;
 }
 // Les autres nommés d'une catégorie : quatre noms de la bonne famille, et pour
 // une collaboration, des duos.
@@ -21972,14 +22191,17 @@ function garnirCeremonie(results, annee, gs) {
         const pose = palmaresDe(annee, r.category);
         if (pose) {
             // Fisco figure déjà dans sa propre ligne : il ne s'affronte pas lui-même.
-            let liste = pose.filter(x => !/\bFisco\b/i.test(x.nom));
+            const morts = nomsDisparus(gs);
+            let liste = pose.filter(x => !/\bFisco\b/i.test(x.nom) && nomEncoreLa(morts, x.nom));
             if (r.nominated)
                 liste = placePourFisco(liste);
             const rivaux = liste.map(x => ({ nom: x.nom, titre: x.titre }));
             if (r.youWon)
                 return { ...r, rivaux, cote: r.cote === undefined ? 0.3 : r.cote };
             // Le (V) l'emporte. Si l'année n'en désigne aucun, on en tire un parmi les nommés.
-            const v = liste.find(x => x.vainqueur) || liste[Math.floor(Math.random() * liste.length)];
+            // Si le vainqueur écrit n'est plus là, la salle applaudit quelqu'un d'autre.
+            const v = liste.find(x => x.vainqueur)
+                || (liste.length ? liste[Math.floor(Math.random() * liste.length)] : null);
             return { ...r, rivaux, gagnant: v ? v.nom : null, gagnantTitre: v ? v.titre : null,
                 cote: r.cote === undefined ? 0.12 : r.cote };
         }
@@ -23869,6 +24091,7 @@ const INIT = {
     rlM6: null, detteVue: 0, bienFaits: [], bienVu: 0, marche: null, bonnePart: false, dime: false, falltosVus: [], naelVus: [], marcheActs: {}, marcheJour: null, marcheVu: null, tentations: [], temoignages: [], publicFidele: 0, nael: null, eliteSince: null, membreDepuis: null, grossesseCercle: null, enfantLivre: null, enfantRevu: false, sacrifices: [], warMission: null, warMissionsDone: [], docLeaked: false, eliteInfluence: 0, favorsUsed: [], circleNews: [], evidence: 0, exposure: 0, activeOps: [], pendingCM: null, cmDone: [], activeOp: null, opsDone: [], targetExposure: {}, exposedTargets: [],
     allyState: { falltos: "actif", kanye_west: "actif", candace_owens: "actif", alain_soral: "actif", dieudonne: "actif", ryan_garcia: "actif", justin_bieber: "absent", the_weeknd: "absent" },
     inResistance: false, awardsBanned: false, conspiracist: false, tutorialDone: false, baptismDate: null, faithStart: null, faithStage: 0, faithDone: false, exElite: false,
+    etudesFalltos: 0, faithVitesse: 1,
     starsCercle: [], starsScene: [], scene: {}, sceneYear: null, talentsNes: [], grammyNoms: null, anokPlan: null, anokAt: null, dario: null, alpha: null, filleF: null, enfantCercle: [], npcKids: [], warrant: null, mourning: false, mourningTold: false, boughtGrammys: [], lawShield: false, openCountries: [], mediaCycle: null, kaineEnded: null, eliteMet: [], newElites: {}, lastRecruitYear: null, curiaNames: null, curiaUntil: null, mkStage: {}, mkActive: null, mkFails: [], mkDone: {}, sacrificesDone: [], festivalDisaster: null, sabotaged: [], erased: [], seatsPlaced: [], lawsPassed: [], exitStrikes: [], resistanceTried: false, resistDeclinedAt: null, musicTier: null, musicOn: true, falltosSacrificed: false, lastFalltosOffer: null, eliteService: 0, rankSeen: null, eliteMission: null, eliteMissionsDone: [], circleOp: null, circleOpsDone: [], circleOpsFailed: [], lastCircleOpAt: null, eliteEndDone: false, lastEliteOffer: null, eliteOfferAt: null, eliteRefused: false, pendingDeath: null, elite: false, eliteOffered: false, eliteStrikes: 0, eliteFallen: false, hits: [], postStreaming: null, lastSummerHitYear: null, mentalAspects: { anxiety: 22, burnout: 18, loneliness: 25, purpose: 78 }, therapy: null, addictions: [], stis: [], unsafeActs: 0, lastStiCheck: null, stiTested: null,
     reissues: [], endedRuns: null, atoneLog: [], pendingLeak: null, betrayals: [], industryEra: null, eraIndex: 0, eraAdapted: [], secrets: [], secretThreat: null,
     objectives: [], objectivesDone: [], timeline: [], grief: null, callbacks: [],
@@ -24060,7 +24283,7 @@ function capFame(next) {
 // s'en approcher.
 // Affichée dans les paramètres : elle dit d'un coup d'œil si la partie tourne
 // bien sur la dernière version du jeu.
-const VERSION_JEU = "175";
+const VERSION_JEU = "178";
 // Le seuil à partir duquel une fortune commence à se défendre au lieu de croître
 const SEUIL_GRANDE_FORTUNE = 3000000000;
 const TAUX_FROTTEMENT = 0.34; // par an sur la part au-dessus du seuil, et ça s'accélère
@@ -24198,7 +24421,7 @@ function capStreams(next) {
 // Le plafond de streams, le plafond de célébrité, le palier du cercle et la
 // réparation des couples s'appliquent d'eux-mêmes à chaque geste du joueur.
 // Reste une correction rétroactive, qui n'a de sens qu'une seule fois.
-const VERSION_EQUILIBRE = 16;
+const VERSION_EQUILIBRE = 17;
 // Où se trouve réellement un morceau : on cherche dans toute la discographie.
 function projetDuMorceau(titre, disco) {
     if (!titre || !Array.isArray(disco))
@@ -24508,6 +24731,12 @@ const NOMS_SUPPRIMES = /Walid|Le Vieux|Nordine|Samia/;
 function oublierInventes(etat) {
     if (!etat)
         return etat;
+    // Quelqu'un qui n'est plus là ne reste pas dans une équipe en préparation.
+    if (etat.affaire && Array.isArray(etat.affaire.equipe)) {
+        const vivants = etat.affaire.equipe.filter(k => k.indexOf("eq_") === 0 || !estParti(etat, k));
+        if (vivants.length !== etat.affaire.equipe.length)
+            etat = { ...etat, affaire: { ...etat.affaire, equipe: vivants } };
+    }
     const fuites = (etat.fuites || []).filter(f => AMIS_SUPPRIMES.indexOf(f && f.qui) < 0);
     const enq = etat.enquete && Array.isArray(etat.enquete.vu)
         ? { ...etat.enquete, vu: etat.enquete.vu.filter(l => !NOMS_SUPPRIMES.test(String(l))) }
@@ -24557,7 +24786,12 @@ function reprendrePartie(next) {
         return next;
     if ((next.majEquilibre || 0) >= VERSION_EQUILIBRE)
         return next;
-    const repris = { ...oublierInventes(rouvrirAffaires(reporterCercle(next))), majEquilibre: VERSION_EQUILIBRE };
+    // Une partie qui a déjà cherché Dieu a déjà consommé une étude.
+    const avecEtudes = next.etudesFalltos === undefined
+        ? { ...next, etudesFalltos: (next.faithDone || next.faithStart) ? 1 : 0,
+            faithVitesse: (next.faithDone || next.faithStart) ? ETUDE_REPRISE : 1 }
+        : next;
+    const repris = { ...oublierInventes(rouvrirAffaires(reporterCercle(avecEtudes))), majEquilibre: VERSION_EQUILIBRE };
     // Le découvert de sortie a désormais un plancher : celui qui est déjà tombé
     // plus bas en profite, sinon la correction ne servirait qu'aux parties neuves.
     if (repris.exElite && !repris.eliteFallen && typeof repris.money === "number"
@@ -25720,7 +25954,11 @@ function gameReducerInner(state, action) {
         case "SET_PENDING_DEATH":
             return { ...state, pendingDeath: { date: action.date, who: action.who } };
         case "START_FAITH":
-            return { ...state, faithStart: state.currentDate, faithStage: 0, lastFalltosOffer: state.currentDate };
+            // Chaque fois qu'on accepte, ça compte — même si on abandonne après.
+            return { ...state, faithStart: state.currentDate, faithStage: 0,
+                lastFalltosOffer: state.currentDate,
+                etudesFalltos: etudesFaites(state) + 1,
+                faithVitesse: etudesFaites(state) >= 1 ? ETUDE_REPRISE : 1 };
         case "DECLINE_FALLTOS":
             return { ...state, lastFalltosOffer: state.currentDate };
         case "FAITH_ADVANCE":
@@ -30233,7 +30471,8 @@ function FiscoGame() {
         }
         // ── Falltos revient à la charge une fois par an ──
         if (phase === "game" && !ending && !anyOverlayOpen() && gs.elite && !gs.faithStart && !gs.exElite
-            && !(gs.deceased || []).includes("falltos") && d.getMonth() === 3 && d.getDate() === 4
+            && falltosLa(gs) && etudesFaites(gs) < ETUDES_SPONTANEES
+            && d.getMonth() === 3 && d.getDate() === 4
             && (!gs.lastFalltosOffer || (gs.currentDate - gs.lastFalltosOffer) > 330 * 86400000)) {
             setFalltosOffer(true);
         }
@@ -30241,7 +30480,7 @@ function FiscoGame() {
         if (phase === "game" && !ending && !anyOverlayOpen() && gs.faithStart && !gs.faithDone) {
             const days = (gs.currentDate - gs.faithStart) / 86400000;
             const st = FAITH_STAGES[gs.faithStage || 0];
-            if (st && days >= st.at) {
+            if (st && days >= st.at * vitesseFoi(gs)) {
                 if (st.leaveElite && gs.elite) {
                     // Le moment de vérité : on peut encore faire demi-tour
                     if (!leaveChoice)
@@ -32131,9 +32370,12 @@ function FiscoGame() {
     const anyOverlayOpen = (0, react_1.useCallback)(() => {
         const b = blockersRef.current;
         // les modales tardives sont lues via la ref
+        // L'écran d'une affaire et la réponse de Falltos comptent aussi : sinon le
+        // jeu pose quelque chose par-dessus ce que tu es en train de lire.
         return !!(activeEvent || calAlert || annonceMajeure || pendingAlert || grammyResult || vdlmResult || yearRecap || taxNotice || tourReport
-            || majorOutcome || ending || mourningNotice || b.naming || b.seriesReport || b.interview);
-    }, [activeEvent, calAlert, annonceMajeure, pendingAlert, grammyResult, vdlmResult, yearRecap, taxNotice, tourReport, majorOutcome, ending, mourningNotice]);
+            || majorOutcome || ending || mourningNotice || leaveChoice
+            || b.naming || b.seriesReport || b.interview || b.falltos || b.etude);
+    }, [activeEvent, calAlert, annonceMajeure, pendingAlert, grammyResult, vdlmResult, yearRecap, taxNotice, tourReport, majorOutcome, ending, mourningNotice, leaveChoice]);
     // S'il n'est plus écouté, il s'en va. Ce n'est pas une punition : c'est un
     // homme qui a d'autres artistes et une seule vie.
     (0, react_1.useEffect)(() => {
@@ -33291,6 +33533,8 @@ function FiscoGame() {
     const [hitFilter, setHitFilter] = (0, react_1.useState)("");
     const [atoneModal, setAtoneModal] = (0, react_1.useState)(false);
     const [falltosOffer, setFalltosOffer] = (0, react_1.useState)(false);
+    // Quand c'est toi qui vas le chercher : "oui" ou le refus et sa raison.
+    const [demandeEtude, setDemandeEtude] = (0, react_1.useState)(null);
     const [exitOffer, setExitOffer] = (0, react_1.useState)(false);
     const [resistanceOffer, setResistanceOffer] = (0, react_1.useState)(false);
     const [pathChoice, setPathChoice] = (0, react_1.useState)(false);
@@ -33408,7 +33652,12 @@ function FiscoGame() {
     const [interviewOutlet, setInterviewOutlet] = (0, react_1.useState)(INTERVIEW_OUTLETS[0]);
     const [interviewTopic, setInterviewTopic] = (0, react_1.useState)(INTERVIEW_TOPICS[0]);
     const [interviewResult, setInterviewResult] = (0, react_1.useState)(null);
-    (0, react_1.useEffect)(() => { blockersRef.current = { naming: namingModal, seriesReport: seriesReport, interview: interviewResult }; }, [namingModal, seriesReport, interviewResult]);
+    // L'écran d'une affaire n'est pas un bloqueur : c'est là que l'affaire se
+    // joue, et elle doit continuer d'avancer pendant qu'il est ouvert.
+    (0, react_1.useEffect)(() => {
+        blockersRef.current = { naming: namingModal, seriesReport: seriesReport, interview: interviewResult,
+            falltos: falltosOffer, etude: demandeEtude };
+    }, [namingModal, seriesReport, interviewResult, falltosOffer, demandeEtude]);
     const openSingleCreator = (0, react_1.useCallback)(() => {
         setCreator({ mode: "single", data: { title: "", daStyle: null, daConcept: "", genre: GENRES[0], featId: null } });
     }, []);
@@ -37280,6 +37529,97 @@ function FiscoGame() {
                         setCalAlert({ emoji: "🚪", title: "Tu as refusé",
                             desc: `Il n'a pas insisté. Il a souri, s'est levé, et t'a simplement dit qu'il comprenait.\n\nEn partant, il a ajouté une phrase sans se retourner : « On se reverra. »\n\nTu restes ce que tu étais : puissant, riche, célèbre — et vulnérable comme tout le monde. Tant que tu resteras à ce niveau, ils reviendront.` });
                     }, style: { padding: "13px", background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.18)", color: "rgba(255,255,255,.7)", borderRadius: 9, fontFamily: "'Bebas Neue',cursive", fontSize: 16, letterSpacing: 2.5, cursor: "pointer", boxShadow: RELIEF } }, "REFUSER"))))) : null;
+    // ── CE QU'IL RÉPOND QUAND C'EST TOI QUI DEMANDES ──────────────────────────
+    // Il ne refuse pas pour punir : il refuse parce qu'une étude ne sert à rien
+    // tant que quatre choses te tiennent.
+    const DemandeEtudeOv = demandeEtude ? (react_1.default.createElement("div", { className: "overlay-anim", style: { position: "fixed", inset: 0, zIndex: 360, background: "rgba(4,9,26,.95)",
+            backdropFilter: "blur(14px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", overflowY: "auto" } },
+        react_1.default.createElement("div", { className: "modal-anim", style: { maxWidth: 390, width: "100%", maxHeight: "92vh", overflowY: "auto", margin: "auto",
+                background: "linear-gradient(150deg,#08110c,#0f1a15)", border: "1px solid rgba(180,220,190,.4)",
+                borderRadius: 14, padding: "24px 18px" } },
+            react_1.default.createElement("div", { style: { textAlign: "center", marginBottom: 14 } },
+                react_1.default.createElement("div", { style: { fontSize: 46 } }, demandeEtude.ok ? "📖" : "✋"),
+                react_1.default.createElement("div", { style: { fontSize: 9, color: "rgba(180,220,190,.75)", letterSpacing: 5,
+                        fontFamily: "'Space Mono',monospace", marginTop: 6 } }, demandeEtude.ok ? "TU ES ALLÉ LE CHERCHER" : "IL T'A ÉCOUTÉ JUSQU'AU BOUT")),
+            demandeEtude.ok ? (react_1.default.createElement(react_1.default.Fragment, null,
+                react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.8)", lineHeight: 1.72, marginBottom: 12 } },
+                    "Tu l'as appel\u00E9 toi-m\u00EAme, et tu lui as demand\u00E9 d'ouvrir la Bible avec toi.",
+                    etudesFaites(gs) > 0
+                        ? react_1.default.createElement(react_1.default.Fragment, null, " Ce n'est pas la premi\u00E8re fois que tu le lui demandes, et il le sait mieux que toi.")
+                        : react_1.default.createElement(react_1.default.Fragment, null, " Il n'a pas eu l'air surpris une seconde."),
+                    react_1.default.createElement("br", null),
+                    react_1.default.createElement("br", null),
+                    "Il a regard\u00E9 combien de choses te tiennent encore \u2014 ",
+                    react_1.default.createElement("b", { style: { color: "#b4dcbe" } }, demandeEtude.n === 0 ? "plus aucune" : demandeEtude.n === 1 ? "une seule" : `${demandeEtude.n}`),
+                    demandeEtude.n > 1 ? " seulement" : "",
+                    " \u2014 et il a dit oui."),
+                react_1.default.createElement("div", { style: { background: "rgba(180,220,190,.06)", borderLeft: "3px solid rgba(180,220,190,.55)",
+                        borderRadius: "0 10px 10px 0", padding: "13px 14px", marginBottom: 13 } },
+                    react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.88)", lineHeight: 1.75, fontStyle: "italic" } },
+                        "\u00AB Je vois que tu as commenc\u00E9 \u00E0 l\u00E2cher des choses. C'est pour \u00E7a que je dis oui aujourd'hui.",
+                        react_1.default.createElement("br", null),
+                        react_1.default.createElement("br", null),
+                        etudesFaites(gs) > 0
+                            ? "On ne va pas refaire tout le chemin depuis le début comme si tu n'avais rien entendu. Tu sais déjà où ça mène, et tu sais déjà ce que ça coûte. Alors ça ira plus vite — mais ça ne sera pas plus facile."
+                            : "On commence jeudi. Sept personnes autour d'une table, et on lit. C'est tout.",
+                        react_1.default.createElement("br", null),
+                        react_1.default.createElement("br", null),
+                        "Cherche-Le vraiment, et tu Le trouveras. C'est Lui qui le promet, pas moi. \u00BB")),
+                react_1.default.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 7 } },
+                    react_1.default.createElement("button", { onClick: () => {
+                            sfx("faith");
+                            dispatch({ type: "START_FAITH" });
+                            dispatch({ type: "APPLY", effects: { rel: { falltos: +25 }, stress: -10 } });
+                            dispatch({ type: "MENTAL", deltas: { purpose: +14 } });
+                            addLog("[FOI] Fisco est allé chercher Falltos");
+                            const reprise = etudesFaites(gs) > 0;
+                            setDemandeEtude(null);
+                            setCalAlert({ emoji: "✝️", title: "Tu vas Le chercher",
+                                desc: `Tu n'as rien promis à personne. Tu as juste demandé, et il a dit oui.\n\nJeudi soir, une adresse, une heure, sept personnes autour d'une table.\n\nTu peux suivre ton avancée dans l'onglet Vie.${reprise ? " Le chemin sera plus court cette fois — environ trois mois — parce que tu as déjà entendu tout ça une fois." : " Le chemin dure environ six mois."}` });
+                        }, style: { padding: "14px", background: "linear-gradient(135deg,rgba(180,220,190,.26),rgba(90,140,110,.22))",
+                            border: "1px solid rgba(180,220,190,.5)", color: "#b4dcbe", borderRadius: 9,
+                            fontFamily: "'Bebas Neue',cursive", fontSize: 16, letterSpacing: 2, cursor: "pointer" } }, "\u271D\uFE0F CHERCHER DIEU"),
+                    react_1.default.createElement("button", { onClick: () => setDemandeEtude(null), style: { padding: "12px", background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.15)",
+                            color: "rgba(255,255,255,.6)", borderRadius: 9, fontFamily: "'Bebas Neue',cursive",
+                            fontSize: 14, letterSpacing: 2, cursor: "pointer" } }, "FINALEMENT NON")))) : (react_1.default.createElement(react_1.default.Fragment, null,
+                react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.8)", lineHeight: 1.72, marginBottom: 12 } },
+                    "Tu lui as demand\u00E9 d'ouvrir la Bible avec toi. Il n'a pas r\u00E9pondu tout de suite. Il a demand\u00E9 comment tu allais, vraiment, et il a \u00E9cout\u00E9 la r\u00E9ponse jusqu'au bout.",
+                    react_1.default.createElement("br", null),
+                    react_1.default.createElement("br", null),
+                    "Puis il a compt\u00E9 : ",
+                    react_1.default.createElement("b", { style: { color: "#f0a6a0" } },
+                        demandeEtude.n,
+                        " choses"),
+                    " te tiennent en ce moment."),
+                react_1.default.createElement("div", { style: { background: "rgba(240,117,106,.06)", borderLeft: "3px solid rgba(240,117,106,.5)",
+                        borderRadius: "0 10px 10px 0", padding: "13px 14px", marginBottom: 13 } },
+                    react_1.default.createElement("div", { style: { fontSize: 12.5, color: "rgba(255,255,255,.88)", lineHeight: 1.75, fontStyle: "italic" } },
+                        "\u00AB Je vais te dire oui un jour. Mais pas aujourd'hui.",
+                        react_1.default.createElement("br", null),
+                        react_1.default.createElement("br", null),
+                        "Ce que tu me demandes l\u00E0, c'est s\u00E9rieux. Ce n'est pas un livre qu'on ouvre le jeudi soir pour se sentir mieux le vendredi. Et tant que ",
+                        demandeEtude.n,
+                        " choses te tiennent, ce n'est pas Dieu que tu viendras chercher : c'est du soulagement. Ce n'est pas la m\u00EAme chose, et tu le sais.",
+                        react_1.default.createElement("br", null),
+                        react_1.default.createElement("br", null),
+                        "Alors montre-moi le fruit. L\u00E2che-en assez pour qu'il t'en reste moins de quatre, et reviens me voir. Je serai l\u00E0. \u00BB")),
+                react_1.default.createElement("div", { style: { background: "rgba(255,255,255,.035)", border: "1px solid rgba(180,220,190,.22)",
+                        borderRadius: 10, padding: 12, marginBottom: 14, textAlign: "center" } },
+                    react_1.default.createElement("div", { style: { fontSize: 12, color: "#b4dcbe", lineHeight: 1.65, fontStyle: "italic" } },
+                        "\u00AB Produisez donc des fruits",
+                        react_1.default.createElement("br", null),
+                        "dignes de la repentance. \u00BB"),
+                    react_1.default.createElement("div", { style: { fontSize: 9, color: "rgba(180,220,190,.55)", fontFamily: "'Space Mono',monospace",
+                            marginTop: 6, letterSpacing: 1 } }, "MATTHIEU 3:8")),
+                react_1.default.createElement("div", { style: { fontSize: 11, color: "rgba(255,255,255,.5)", lineHeight: 1.6, marginBottom: 14 } },
+                    "Il te faut moins de ",
+                    ETUDE_ADDICTIONS_MAX,
+                    " addictions pour qu'il accepte. Tu en as ",
+                    demandeEtude.n,
+                    ". Tu peux en soigner dans Vie \u2192 Ta sant\u00E9."),
+                react_1.default.createElement("button", { onClick: () => setDemandeEtude(null), style: { width: "100%", padding: "13px", background: "rgba(255,255,255,.04)",
+                        border: "1px solid rgba(255,255,255,.15)", color: "rgba(255,255,255,.65)", borderRadius: 9,
+                        fontFamily: "'Bebas Neue',cursive", fontSize: 15, letterSpacing: 2, cursor: "pointer" } }, "J'AI COMPRIS")))))) : null;
     const FalltosOv = falltosOffer ? (react_1.default.createElement("div", { className: "overlay-anim", style: { position: "fixed", inset: 0, zIndex: 281, background: "rgba(4,9,26,.95)", backdropFilter: "blur(14px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", overflowY: "auto" } },
         react_1.default.createElement("div", { className: "modal-anim", style: { maxWidth: 390, width: "100%", maxHeight: "92vh", overflowY: "auto", margin: "auto", background: "linear-gradient(150deg,#08110c,#0f1a15)", border: "1px solid rgba(180,220,190,.4)", borderRadius: 14, padding: "24px 18px" } },
             react_1.default.createElement("div", { style: { textAlign: "center", marginBottom: 14 } },
@@ -43203,7 +43543,18 @@ function FiscoGame() {
                             "\u2764\uFE0F G\u00C9RER MA VIE AMOUREUSE (",
                             gs.romance.status === "fiancee" ? "fiancé" : gs.romance.status === "marie" ? (gs.romance.locked ? `marié à ${(CHARS_BY_ID[gs.romance.partner] || {}).name || "elle"}` : "marié") : gs.romance.status === "couple" ? "en couple" : gs.romance.status === "deuil" ? "en deuil" : "célibataire",
                             ")"),
-                        gs.romance.status === "marie" && react_1.default.createElement("button", { className: "qa-btn", onClick: tryForBaby, style: studioBtnStyle }, "\uD83C\uDF7C ESSAYER D'AVOIR UN ENFANT"))),
+                        gs.romance.status === "marie" && react_1.default.createElement("button", { className: "qa-btn", onClick: tryForBaby, style: studioBtnStyle }, "\uD83C\uDF7C ESSAYER D'AVOIR UN ENFANT"),
+                        (() => {
+                            const p = peutDemanderEtude(gs);
+                            if (p.quoi === "absent" || p.quoi === "fini" || p.quoi === "jamais")
+                                return null;
+                            if (p.quoi === "encours")
+                                return react_1.default.createElement("button", { className: "qa-btn", disabled: true, style: { ...studioBtnStyle, opacity: .4, cursor: "not-allowed" } }, "\uD83D\uDCD6 TU CHERCHES D\u00C9J\u00C0 DIEU AVEC LUI");
+                            if (p.quoi === "prison")
+                                return react_1.default.createElement("button", { className: "qa-btn", disabled: true, style: { ...studioBtnStyle, opacity: .4, cursor: "not-allowed" } }, "\uD83D\uDCD6 \u00C9TUDIER AVEC FALLTOS \u2014 impossible en d\u00E9tention");
+                            return react_1.default.createElement("button", { className: "qa-btn", onClick: () => setDemandeEtude(peutDemanderEtude(gs)), style: p.ok ? { ...studioBtnStyle, background: "linear-gradient(135deg,rgba(180,220,190,.3),rgba(90,140,110,.22))", color: "#cfe8d6" }
+                                    : { ...studioBtnStyle, opacity: .72 } }, "\uD83D\uDCD6 DEMANDER \u00C0 FALLTOS D'\u00C9TUDIER LA BIBLE");
+                        })())),
                     mainTab === "business" && (react_1.default.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 } },
                         (() => {
                             const owned = id => !(gs.soldBusinesses || {})[id];
@@ -43590,6 +43941,7 @@ function FiscoGame() {
         HitOv,
         MissionOv,
         FalltosOv,
+        DemandeEtudeOv,
         ExitOv,
         PathOv,
         geste !== null && halo && !bravo && [
