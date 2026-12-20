@@ -973,6 +973,7 @@ const CHARS = {
     Theweeknd: { id: "the_weeknd", name: "The Weeknd", emoji: "🌙", cat: "music", loc: "Toronto", bio: "Meilleur ami. Frère de cœur. 'Laissez moi'." },
     jenna_ortega: { id: "jenna_ortega", name: "Jenna Ortega", emoji: "🖤", cat: "cinema", loc: "Coachella", bio: "Actrice. Nassau ↔ Coachella." },
     falltos: { id: "falltos", name: "Falltos", fullName: "Tom Falletta Valero", surname: "Falletta Valero", emoji: "✝️", cat: "music", loc: "Bruxelles", bio: "Son cousin. Rappeur, installé à Bruxelles. L'a initié à Nice." },
+    andera: { id: "andera", name: "Andera", emoji: "⚽️", cat: "proche", loc: "Nice", bio: "Le meilleur ami de Falltos. Il n'a jamais fait de musique : c'est lui qui a vu, le premier, ce que Fisco pouvait en faire." },
     drake: { id: "drake", name: "Drake", emoji: "🦉", cat: "music", loc: "Toronto", bio: "Ami proche. Feat 'Encore' sur For All The Dogs." },
     jack_grealish: { id: "jack_grealish", name: "Jack Grealish", emoji: "🍺", cat: "sport", loc: "Manchester", bio: "Man City. Ami via le sport/soirées." },
     jul: { id: "jul", name: "Jul", emoji: "👽", cat: "music", loc: "Marseille", bio: "Ami. Collab 'Showcase privé' sur UNUHU." },
@@ -2743,6 +2744,10 @@ function reponseAmi(gs, a, def) {
 // qu'ils refuseront de faire : un sportif a un club et un contrat, un homme
 // d'affaires a un conseil d'administration.
 const EQ_PAR_METIER = {
+    proche: { tags: ["calme", "parole"], sujets: ["proche", "local"],
+        refus: ["coke", "weed", "femmes", "vol", "chantage", "securite"],
+        quoi: "Il n'est pas de ce monde-là, et c'est exactement pour ça qu'il voit clair.",
+        non: "Il a un travail, un loyer et des gens qui comptent sur lui. Il ne met pas ça là-dedans." },
     music: { tags: ["nuit", "interieur"], sujets: ["carriere", "local", "presse"],
         refus: ["femmes", "vol"],
         quoi: "Il fait le même métier que toi. Il sait exactement ce que tu risques.",
@@ -7165,6 +7170,35 @@ const ALL_EVENTS = [
             { text: "Reconstituer la soirée et t'excuser où il faut", effects: { rep: +10, stress: +8, energy: -8 }, consequence: "Deux appels suffisent à réparer l'essentiel." },
             { text: "Décider de ralentir", effects: { health: +14, stress: -12, rep: +6 }, consequence: "Une limite posée, cette fois pour de bon." },
             { text: "Ne pas y penser", effects: { stress: +14, health: -8 }, consequence: "Une vidéo sort deux jours plus tard." }
+        ] },
+    // ════════ ANDERA — CELUI QUI A VU AVANT TOUT LE MONDE ════════
+    { id: "an_001", cat: "relations", sub: "amis", rarity: "rare", emoji: "🫂", title: "Andera appelle, sans raison", chars: ["andera"],
+        context: "Pas de service à demander, pas de félicitations. Il appelle comme il appelait avant, pour rien, et il attend que tu parles le premier.",
+        choices: [
+            { text: "Lui raconter vraiment", effects: { rel: { andera: +28 }, stress: -18, energy: -4 }, consequence: "Tu lui dis des choses que tu ne dis plus à personne. Il n'en fera rien, et c'est précisément pour ça que tu les dis." },
+            { text: "Faire court, tu es occupé", effects: { rel: { andera: -10 }, stress: +4 }, consequence: "Il raccroche sans rien reprocher. C'est ça le pire." },
+            { text: "Lui payer un billet pour Nassau", effects: { money: -8000, rel: { andera: +16 } }, consequence: "Il accepte, gêné. Il n'a jamais rien voulu de toi, et ça n'a pas changé." }
+        ] },
+    { id: "an_002", cat: "travel", sub: "Nice", rarity: "common", emoji: "🪑", title: "Le banc où il t'a dit de le faire", chars: ["andera", "falltos"],
+        context: "Tu repasses devant sans l'avoir prévu. C'est là qu'Andera a dit cette phrase, il y a des années, que tu racontes mal en interview depuis.",
+        choices: [
+            { text: "L'appeler depuis le banc", effects: { rel: { andera: +24 }, stress: -14 }, consequence: "Il se souvient de la phrase autrement que toi. Vous ne tomberez jamais d'accord là-dessus." },
+            { text: "Rester là un moment", effects: { stress: -16, energy: -4 }, consequence: "Tu restes assis jusqu'à ce que le froid te fasse partir." },
+            { text: "Prendre une photo et la poster", effects: { rep: +6, social: { instagram: 120000 }, rel: { andera: -6 } }, consequence: "Trois cent mille personnes aiment un banc. Lui ne commente pas." }
+        ] },
+    { id: "an_003", cat: "relations", sub: "amis", rarity: "rare", emoji: "🔧", title: "Andera n'a rien demandé", chars: ["andera"],
+        context: "Tu apprends par Falltos que sa voiture l'a lâché, qu'il fait les trajets autrement depuis trois semaines, et qu'il n'a rien dit.",
+        choices: [
+            { text: "Régler ça discrètement", effects: { money: -18000, rel: { andera: +22 }, stress: -6 }, consequence: "Il comprend d'où ça vient. Il ne dit merci qu'une fois, et il ne le redira plus jamais." },
+            { text: "Lui proposer beaucoup plus", effects: { money: -200000, rel: { andera: -14 } }, consequence: "Il refuse tout, et quelque chose se referme un peu entre vous." },
+            { text: "Ne pas t'en mêler", effects: { rel: { andera: -8 } }, consequence: "Il s'en sort seul, comme toujours. Tu l'apprends six mois plus tard." }
+        ] },
+    { id: "an_004", cat: "relations", sub: "amis", rarity: "epic", emoji: "📼", title: "Il a gardé la première maquette", chars: ["andera", "falltos"],
+        context: "Un fichier de quatorze minutes, enregistré dans sa chambre à Nice. Ta voix a seize ans et elle est fausse. Il l'a gardée tout ce temps sans jamais la montrer à personne.",
+        choices: [
+            { text: "L'écouter en entier avec lui", effects: { rel: { andera: +30 }, stress: -20, energy: -6 }, consequence: "Vous riez pendant onze minutes. Les trois dernières, personne ne dit rien." },
+            { text: "Lui demander de la détruire", effects: { rel: { andera: -18 }, stress: +10 }, consequence: "Il efface le fichier devant toi, sans discuter. Tu y penseras longtemps." },
+            { text: "La sortir telle quelle", effects: { rep: +18, fame: +3, rel: { andera: +8 }, social: { instagram: 400000 } }, consequence: "Le monde entier entend ta voix d'avant. Lui est juste content que tu ne l'aies pas reniée." }
         ] },
     { id: "xn_015", cat: "relations", sub: "nuit", rarity: "rare", emoji: "🌠", title: "Une nuit sur un toit avec Falltos", chars: ["falltos"],
         context: "Rien d'organisé. Vous vous retrouvez là-haut, comme à Nice, sans personne autour.",
@@ -12186,7 +12220,7 @@ const ELITE_ENEMIES = ["kanye_west", "dieudonne", "candace_owens", "alain_soral"
 // Ceux qui ne rejoindront JAMAIS le cercle par une entrée ordinaire.
 // Le registre des membres refuse leur inscription sauf demande explicite
 // (force:true), réservée aux deux bascules écrites dans l'histoire.
-const CIRCLE_NEVER = new Set(["falltos", "kanye_west", "candace_owens", "ryan_garcia", "dieudonne", "alain_soral", "jcole"]);
+const CIRCLE_NEVER = new Set(["falltos", "andera", "kanye_west", "candace_owens", "ryan_garcia", "dieudonne", "alain_soral", "jcole"]);
 // Les méthodes de clash tolérées contre un membre du cercle.
 const ELITE_SAFE_MODES = new Set(["cl_subtil", "cl_direct", "cl_humour", "cl_morceau", "cl_live"]);
 // ─── HIÉRARCHIE INTERNE ─────────────────────────────────────────────────────
@@ -12797,7 +12831,7 @@ const FALLTOS_FORMATION = [
 // Falltos te l'a mis dans les pattes à Nice quand personne ne te connaissait.
 // Il t'apprend le métier au début, et il ne s'en va plus : il te félicite, il
 // s'inquiète, et c'est lui qui verra venir ce que tu ne verras pas.
-const SOF = { id: "younes_berkani", name: "Younes Berkani", emoji: "💼", cat: "equipe", loc: "Nice" };
+const SOF = { id: "younes_berkani", name: "Younes Berkani", emoji: "💼", cat: "equipe", loc: "Paris" };
 // ─── LES TROIS PREMIERS GESTES ──────────────────────────────────────────────
 // On n'explique rien tant que le joueur n'a rien touché. Sof demande trois
 // choses, dans la vraie interface, et chaque étape se valide sur l'état réel du
@@ -19605,7 +19639,7 @@ const CountFoll = ({ value }) => { const v = useCountUp(value); return react_1.d
 // ─── TRI CONTEXTUEL DES LISTES DE SÉLECTION ─────────────────────────────────
 // Chaque contexte a ses propres priorités : on remonte ce qui est pertinent.
 function sortPeople(list, gs, mode) {
-    const INNER = ["jenna_ortega", "the_weeknd", "falltos", "drake", "jack_grealish", "jul", "travis_scott"];
+    const INNER = ["jenna_ortega", "the_weeknd", "falltos", "andera", "drake", "jack_grealish", "jul", "travis_scott"];
     const sc = id => { var _a, _b; return (_b = (_a = (gs.relations || {})[id]) === null || _a === void 0 ? void 0 : _a.score) !== null && _b !== void 0 ? _b : null; };
     const st = id => { var _a; return ((_a = (gs.relations || {})[id]) === null || _a === void 0 ? void 0 : _a.status) || "inconnu"; };
     // Nombre de fois où la personne est venue à tes soirées
@@ -22379,7 +22413,7 @@ const CITIES = [
     { id: "Miami", name: "Miami", emoji: "🌴", country: "USA", cost: 15000, hours: 3, prestige: 4, desc: "Fêtes, business, réseau US." },
     { id: "Toronto", name: "Toronto", emoji: "🍁", country: "Canada", cost: 25000, hours: 5, prestige: 5, desc: "The Weeknd, Drake." },
     { id: "Paris", name: "Paris", emoji: "🗼", country: "France", cost: 35000, hours: 8, prestige: 6, desc: "Rap FR, FOH-0, racines." },
-    { id: "Nice", name: "Nice", emoji: "🌊", country: "France", cost: 32000, hours: 8, prestige: 3, desc: "Là où tout a commencé, avec Falltos." },
+    { id: "Nice", name: "Nice", emoji: "🌊", country: "France", cost: 32000, hours: 8, prestige: 3, desc: "Là où tout a commencé, avec Falltos et Andera." },
     { id: "Marseille", name: "Marseille", emoji: "⚓", country: "France", cost: 33000, hours: 8, prestige: 4, desc: "Le sud, Jul, le Vieux-Port." },
     { id: "Bruxelles", name: "Bruxelles", emoji: "🍫", country: "Belgique", cost: 30000, hours: 7, prestige: 4, desc: "Damso, Angèle, la scène belge." },
     { id: "NewYork", name: "New York", emoji: "🏙️", country: "USA", cost: 30000, hours: 8, prestige: 6, desc: "Mode, médias, affaires." },
@@ -23517,6 +23551,73 @@ function manqueCle(gs, v) {
         return "port";
     return null;
 }
+// ─── LES PROCHES AFFICHÉS ───────────────────────────────────────────────────
+// Ceux de toujours gardent leur place tant qu'ils sont là et qu'ils sont encore
+// des amis. Dès qu'une place se libère — un décès, une amitié qui s'éteint,
+// une guerre ouverte — elle revient à l'ami dont la relation est la plus haute.
+const PROCHES_COEUR = ["weeknd", "drake", "falltos", "andera", "travis_scott", "r_don_toliver", "jack_grealish", "jul"];
+const PROCHES_MIN = 35;
+const PROCHES_NOMS = { weeknd: "The Weeknd", drake: "Drake", falltos: "Falltos", andera: "Andera",
+    travis_scott: "Travis", r_don_toliver: "Don Toliver", jack_grealish: "Grealish", jul: "Jul" };
+function nomProche(id) {
+    if (PROCHES_NOMS[id])
+        return PROCHES_NOMS[id];
+    const c = (typeof charAny === "function" ? charAny(id) : null) || CHARS_BY_ID[id] || CHARS[id] || {};
+    return (c.name || "").split(" ")[0] || id;
+} // en dessous, ce n'est plus un ami
+function plusLa(gs, id) {
+    const gone = new Set([...((gs && gs.deceased) || []), ...((gs && gs.erased) || [])]);
+    return gone.has(id) || gone.has((typeof RELATION_ALIAS !== "undefined" && RELATION_ALIAS[id]) || "");
+}
+function encoreAmi(gs, id) {
+    if (!gs || !id)
+        return false;
+    if (plusLa(gs, id))
+        return false;
+    const r = (gs.relations || {})[id] || (gs.relations || {})[(typeof RELATION_ALIAS !== "undefined" && RELATION_ALIAS[id]) || ""];
+    if (!r)
+        return false;
+    if (["rival", "tendu", "ex", "ennemi"].indexOf(r.status) >= 0)
+        return false;
+    if (typeof isHostile === "function" && isHostile(gs, id))
+        return false;
+    if (typeof estEnGuerre === "function" && estEnGuerre(gs, id))
+        return false;
+    return (r.score || 0) >= PROCHES_MIN;
+}
+function scoreDe(gs, id) {
+    const r = (gs.relations || {})[id] || (gs.relations || {})[(typeof RELATION_ALIAS !== "undefined" && RELATION_ALIAS[id]) || ""];
+    return (r && r.score) || 0;
+}
+// Une même personne peut être rangée sous deux identifiants (« weeknd » et
+// « the_weeknd ») : on ramène tout à un seul, sinon elle prendrait deux places.
+function cleRelation(id) {
+    return (typeof RELATION_ALIAS !== "undefined" && RELATION_ALIAS[id]) || id;
+}
+// Les remplaçants : les amis les plus proches, du plus haut au plus bas.
+function remplacantsProches(gs, deja) {
+    const pris = new Set();
+    (deja || []).forEach(id => { pris.add(id); pris.add(cleRelation(id)); });
+    return Object.keys((gs && gs.relations) || {})
+        .filter(id => !pris.has(id) && !pris.has(cleRelation(id)) && encoreAmi(gs, id))
+        .filter(id => {
+        const c = (typeof charAny === "function" ? charAny(id) : null) || CHARS_BY_ID[id] || CHARS[id];
+        return !!c && !(gs.romance && gs.romance.partner === id);
+    })
+        .sort((a, b) => scoreDe(gs, b) - scoreDe(gs, a) || String(a).localeCompare(String(b)))
+        .filter((id, i, l) => l.findIndex(x => cleRelation(x) === cleRelation(id)) === i);
+}
+// La liste finale, à nombre de places constant.
+function prochesAffiches(gs, places) {
+    const n = places || PROCHES_COEUR.length;
+    const tenus = PROCHES_COEUR.filter(id => encoreAmi(gs, id))
+        .sort((a, b) => scoreDe(gs, b) - scoreDe(gs, a)
+        || PROCHES_COEUR.indexOf(a) - PROCHES_COEUR.indexOf(b));
+    if (tenus.length >= n)
+        return tenus.slice(0, n);
+    const suite = remplacantsProches(gs, tenus);
+    return tenus.concat(suite.slice(0, n - tenus.length));
+}
 const QUICK_ACTIONS = {
     vie: [
         { label: "Se lever", emoji: "☀️", ctx: "Fisco se lève à la Villa Tarka", energy: 20, money: 0, rep: 0, hours: 1 },
@@ -23961,6 +24062,7 @@ const INIT = {
         younes_berkani: { score: 60, status: "manager" },
         jenna_ortega: { score: 78, status: "fiancee" },
         falltos: { score: 68, status: "famille" },
+        andera: { score: 58, status: "ami" },
         drake: { score: 75, status: "ami" },
         jack_grealish: { score: 63, status: "ami" },
         jul: { score: 65, status: "ami" },
@@ -24283,7 +24385,7 @@ function capFame(next) {
 // s'en approcher.
 // Affichée dans les paramètres : elle dit d'un coup d'œil si la partie tourne
 // bien sur la dernière version du jeu.
-const VERSION_JEU = "178";
+const VERSION_JEU = "183";
 // Le seuil à partir duquel une fortune commence à se défendre au lieu de croître
 const SEUIL_GRANDE_FORTUNE = 3000000000;
 const TAUX_FROTTEMENT = 0.34; // par an sur la part au-dessus du seuil, et ça s'accélère
@@ -24421,7 +24523,7 @@ function capStreams(next) {
 // Le plafond de streams, le plafond de célébrité, le palier du cercle et la
 // réparation des couples s'appliquent d'eux-mêmes à chaque geste du joueur.
 // Reste une correction rétroactive, qui n'a de sens qu'une seule fois.
-const VERSION_EQUILIBRE = 17;
+const VERSION_EQUILIBRE = 18;
 // Où se trouve réellement un morceau : on cherche dans toute la discographie.
 function projetDuMorceau(titre, disco) {
     if (!titre || !Array.isArray(disco))
@@ -24728,6 +24830,19 @@ function nettoyerEquipe(etat) {
 // celles-là.
 const AMIS_SUPPRIMES = ["m_cousin", "m_vieux", "m_petit", "m_fille"];
 const NOMS_SUPPRIMES = /Walid|Le Vieux|Nordine|Samia/;
+// Andera existait avant le jeu : une partie commencée sans lui le retrouve
+// exactement là où il a toujours été — un peu loin, pas fâché.
+function retrouverAndera(etat) {
+    if (!etat || !etat.relations)
+        return etat;
+    if (etat.relations.andera)
+        return etat;
+    if ((etat.deceased || []).indexOf("andera") >= 0)
+        return etat;
+    if ((etat.erased || []).indexOf("andera") >= 0)
+        return etat;
+    return { ...etat, relations: { ...etat.relations, andera: { score: 58, status: "ami" } } };
+}
 function oublierInventes(etat) {
     if (!etat)
         return etat;
@@ -24791,7 +24906,7 @@ function reprendrePartie(next) {
         ? { ...next, etudesFalltos: (next.faithDone || next.faithStart) ? 1 : 0,
             faithVitesse: (next.faithDone || next.faithStart) ? ETUDE_REPRISE : 1 }
         : next;
-    const repris = { ...oublierInventes(rouvrirAffaires(reporterCercle(avecEtudes))), majEquilibre: VERSION_EQUILIBRE };
+    const repris = { ...retrouverAndera(oublierInventes(rouvrirAffaires(reporterCercle(avecEtudes)))), majEquilibre: VERSION_EQUILIBRE };
     // Le découvert de sortie a désormais un plancher : celui qui est déjà tombé
     // plus bas en profite, sinon la correction ne servirait qu'aux parties neuves.
     if (repris.exElite && !repris.eliteFallen && typeof repris.money === "number"
@@ -28623,7 +28738,7 @@ function buildWiki(gs) {
 }
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
 function FiscoGame() {
-    var _a, _b, _c, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _u, _v, _w, _x;
+    var _a, _b, _c, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _u, _v, _w;
     const [fallNotice, setFallNotice] = (0, react_1.useState)(false);
     const [opResult, setOpResult] = (0, react_1.useState)(null);
     const [warRoom, setWarRoom] = (0, react_1.useState)(false);
@@ -35368,7 +35483,21 @@ function FiscoGame() {
         const base = QUICK_ACTIONS[mainTab] || [];
         if (mainTab !== "relations")
             return base;
-        const mapped = base.map(a => {
+        const ecrites = {};
+        base.forEach(a => { if (a.rel)
+            ecrites[a.rel] = a; });
+        const tuile = id => {
+            if (ecrites[id])
+                return ecrites[id];
+            const c = charAny(id) || CHARS_BY_ID[id] || CHARS[id] || {};
+            const prenom = nomProche(id) || "Un ami";
+            return { label: prenom, emoji: c.emoji || "🤝",
+                ctx: `Fisco prend des nouvelles de ${c.name || prenom}`,
+                energy: -3, money: 0, rep: 1, stress: -4, rel: id, hours: 1 };
+        };
+        const amis = prochesAffiches(gs, PROCHES_COEUR.length).map(tuile);
+        const base2 = [...base.filter(a => a.rel === "jenna_ortega" || !a.rel), ...amis];
+        const mapped = base2.map(a => {
             if (a.rel !== "jenna_ortega")
                 return a;
             if (!gs.romance.partner)
@@ -35390,7 +35519,7 @@ function FiscoGame() {
             energy: -5, money: 0, rep: 0, stress: -6, rel: `child_${i}`, hours: 2,
         }));
         return [...mapped, ...kids];
-    }, [mainTab, gs.romance.partner, gs.children, gs.deceased, gs.erased]);
+    }, [mainTab, gs.romance.partner, gs.children, gs.deceased, gs.erased, gs.relations]);
     // ── small music-creator UI helpers ─────────────────────────────────────────
     const StylePicker = ({ selected, onSelect }) => (react_1.default.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 6, marginBottom: 12 } }, DA_STYLES.map(s => (react_1.default.createElement("button", { key: s.id, onClick: () => onSelect(s.id), style: { display: "flex", alignItems: "center", gap: 6, padding: "8px 9px", background: selected === s.id ? `${s.color}22` : "rgba(255,255,255,.03)", border: selected === s.id ? `1px solid ${s.color}88` : "1px solid rgba(255,255,255,.08)", borderRadius: 8, cursor: "pointer", textAlign: "left" } },
         react_1.default.createElement("span", { style: { width: 9, height: 9, borderRadius: "50%", background: s.color, flexShrink: 0 } }),
@@ -42482,7 +42611,7 @@ function FiscoGame() {
                         react_1.default.createElement("div", { style: { fontSize: 9, color: "rgba(240,201,138,.5)", letterSpacing: 2, margin: "10px 0 4px", fontFamily: "'Space Mono',monospace" } }, "ENTOURAGE")));
                 })(),
                 (() => {
-                    const INNER = ["jenna_ortega", "the_weeknd", "falltos", "drake", "jack_grealish", "jul", "travis_scott"];
+                    const INNER = ["jenna_ortega", "the_weeknd", "falltos", "andera", "drake", "jack_grealish", "jul", "travis_scott"];
                     // Toute personne avec qui on a déjà collaboré
                     const featIds = new Set(gs.discography.flatMap(d => (d.trackBreakdown || []).flatMap(t => getFeatIds(t))));
                     const rank = (c) => {
@@ -43205,11 +43334,16 @@ function FiscoGame() {
                     react_1.default.createElement("div", { className: "filet-titre", style: { marginBottom: 8 } },
                         react_1.default.createElement("span", { style: { fontFamily: "'Space Mono',monospace", fontSize: 8.5, letterSpacing: 1.5,
                                 textTransform: "uppercase", color: "rgba(230,180,99,.55)" } }, "Proches")),
-                    [["weeknd", "The Weeknd"], ...(gs.romance.partner ? [[gs.romance.partner, ((_v = CHARS_BY_ID[gs.romance.partner]) === null || _v === void 0 ? void 0 : _v.name.split(" ")[0]) || "Partenaire"]] : []), ["drake", "Drake"], ["falltos", "Falltos"], ["jack_grealish", "Grealish"]]
-                        .filter(([id]) => {
-                        const gone = new Set([...(gs.deceased || []), ...(gs.erased || [])]);
-                        return !gone.has(id) && !gone.has(RELATION_ALIAS[id]);
-                    })
+                    (() => {
+                        var _a;
+                        // Quatre places, plus celle de la partenaire. Une place libérée
+                        // par un décès ou une amitié finie revient au plus proche.
+                        const nom = nomProche;
+                        const liste = prochesAffiches(gs, PROCHES_COEUR.length).map(id => [id, nom(id)]);
+                        return gs.romance.partner
+                            ? [liste[0], [gs.romance.partner, ((_a = CHARS_BY_ID[gs.romance.partner]) === null || _a === void 0 ? void 0 : _a.name.split(" ")[0]) || "Partenaire"], ...liste.slice(1)].filter(Boolean)
+                            : liste;
+                    })()
                         .map(([id, label]) => {
                         var _a;
                         const r = gs.relations[id] || gs.relations[RELATION_ALIAS[id]];
@@ -43260,9 +43394,9 @@ function FiscoGame() {
                             gs.studioSetup ? ` (×${gs.studioSetup.factor.toFixed(2)})` : ""),
                         react_1.default.createElement("button", { className: "qa-btn", onClick: () => setClipModal(true), style: studioBtnStyle }, "\uD83C\uDFAC TOURNER UN CLIP"),
                         (gs.discography || []).some(d => d.type === "album" || d.type === "EP") && (react_1.default.createElement("button", { className: "qa-btn", onClick: () => setReissueModal(true), style: studioBtnStyle }, "\uD83D\uDCBF EXPLOITER LE CATALOGUE")),
-                        react_1.default.createElement("button", { className: "qa-btn", "data-tuto": "rollout", onClick: () => setRolloutModal(true), style: { ...studioBtnStyle, background: ((_w = gs.pendingRollout) === null || _w === void 0 ? void 0 : _w.hype) ? "rgba(242,195,121,.18)" : studioBtnStyle.background } },
+                        react_1.default.createElement("button", { className: "qa-btn", "data-tuto": "rollout", onClick: () => setRolloutModal(true), style: { ...studioBtnStyle, background: ((_v = gs.pendingRollout) === null || _v === void 0 ? void 0 : _v.hype) ? "rgba(242,195,121,.18)" : studioBtnStyle.background } },
                             "\uD83D\uDCE2 PR\u00C9PARER UNE SORTIE",
-                            ((_x = gs.pendingRollout) === null || _x === void 0 ? void 0 : _x.hype) ? ` (+${gs.pendingRollout.hype}%)` : ""),
+                            ((_w = gs.pendingRollout) === null || _w === void 0 ? void 0 : _w.hype) ? ` (+${gs.pendingRollout.hype}%)` : ""),
                         react_1.default.createElement("button", { className: "qa-btn", onClick: () => setEraModal(true), style: { ...studioBtnStyle, background: gs.industryEra && !(gs.eraAdapted || []).includes(gs.industryEra.id) ? "rgba(127,179,204,.16)" : studioBtnStyle.background } },
                             "\uD83D\uDCE1 L'INDUSTRIE",
                             gs.industryEra ? ` — ${gs.industryEra.emoji}${(gs.eraAdapted || []).includes(gs.industryEra.id) ? " ✓" : " !"}` : ""))),
